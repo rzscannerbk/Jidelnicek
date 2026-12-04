@@ -37,7 +37,8 @@ button{cursor:pointer}
 <style>
 .top{max-width:640px;margin:0 auto;padding:2px 18px 10px;border-bottom:4px solid var(--ink)}
 .top-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.top h1{font-size:30px;line-height:1}
+.top h1{font-size:clamp(22px,7.5vw,30px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-row>div:last-child{flex:none}
 .top small{color:var(--mut);font-size:13px}
 .ver{font:600 13px Archivo,sans-serif;color:var(--mut);margin-top:4px}
 .bar{height:8px;background:var(--soft);margin-top:10px;position:relative}
@@ -46,7 +47,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <div class="top-row">
-    <div><h1 id="tTitle">Hubnu do plavek</h1><div class="ver" id="tVer"></div></div>
+    <div><h1 id="tTitle">Hubnu a ty?</h1><div class="ver" id="tVer"></div></div>
     <div style="text-align:right"><div class="num" style="font-weight:800;font-size:20px" id="tW">88 kg</div><small id="tGoal">cíl 75 kg</small></div>
   </div>
   <div class="bar"><i id="tBar" style="width:0"></i></div>
@@ -372,8 +373,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.22';
+const VER='1.23';
 const CHANGELOG=[
+ ['1.23','prosinec 2026',['Nový nadpis: Hubnu a ty?','Nadpis vždy na jednom řádku, váha vpravo nepřetéká']],
  ['1.22','prosinec 2026',['Trvanlivost potravin: v nákupu je označené, co zamrazit','Den předem připomínka: večer přendej z mrazáku do lednice','Maso a ryby se plánují spíš na začátek nákupního týdne','Volitelný doplňkový nákup čerstvého v Profilu']],
  ['1.21','prosinec 2026',['Nákupní seznam se zaškrtávacími políčky, koupené se přesune na konec','Kusy v nákupu zaokrouhlené nahoru na celé']],
  ['1.20','prosinec 2026',['Den noční služby je běžný den, večeře hodinu před službou a navíc svačina ve službě ve 23:00','Den po noční je běžný den','Opravené přetékající rámečky v Profilu','Zablokovaný zoom dvěma prsty']],
@@ -868,7 +870,7 @@ document.getElementById('bNews').onclick=showNews;document.getElementById('nwClo
 // ---------- navigace ----------
 // výška spodní lišty → dok s dny a vodou na ni přesně dosedne
 {const tb=document.getElementById('tabs'),dk=document.querySelector('.dock'),r=document.documentElement.style,set=()=>{r.setProperty('--tabh',tb.offsetHeight+'px');if(dk.offsetHeight)r.setProperty('--dockh',dk.offsetHeight+'px')};set();new ResizeObserver(set).observe(tb);new ResizeObserver(set).observe(dk)}
-const TT={jidlo:'Hubnu do plavek',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Váha',profil:'Profil'};
+const TT={jidlo:'Hubnu a ty?',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Váha',profil:'Profil'};
 function tab(v){S.tab=v;saveLocal();document.body.classList.toggle('vj',v==='jidlo');if(v==='kal')renderCal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){if(ensureWindow()||selDay!==TODAY){selDay=TODAY;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
 function scrollCur(){const c=document.querySelector('#meals .meal.cur');if(c)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'start'}),60)}
