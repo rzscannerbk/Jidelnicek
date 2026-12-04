@@ -9,6 +9,20 @@ service cloud.firestore {
         && request.resource.data.json is string
         && request.resource.data.json.size() < 900000;
     }
+    // schránka pro zkratku ze Zdraví: zakládá ji přihlášený vlastník,
+    // zkratka (bez přihlášení) do ní jen zapisuje přes tajný klíč v adrese
+    match /inbox/{key} {
+      allow get, delete: if request.auth != null && resource.data.o == request.auth.uid;
+      allow create: if request.auth != null && key.size() >= 24
+        && request.resource.data.keys().hasOnly(['o'])
+        && request.resource.data.o == request.auth.uid;
+      allow update: if request.resource.data.keys().hasOnly(['o', 'hr', 'w', 'f', 't'])
+        && request.resource.data.o == resource.data.o
+        && request.resource.data.get('hr', '') is string && request.resource.data.get('hr', '').size() < 400000
+        && request.resource.data.get('w', '') is string && request.resource.data.get('w', '').size() < 20000
+        && request.resource.data.get('f', '') is string && request.resource.data.get('f', '').size() < 20000
+        && request.resource.data.get('t', '') is string && request.resource.data.get('t', '').size() < 100;
+    }
     // vše ostatní zakázáno
     match /{document=**} {
       allow read, write: if false;
