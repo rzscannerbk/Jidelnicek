@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hubnutí">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#111111">
 <title>Hubnutí plán</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -23,7 +23,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);touch-action:manipulation}
-body{font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body{font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+/* pod systémovým časem vždy černý pruh, aby bílý čas nebyl na bílém obsahu */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#111;z-index:40;pointer-events:none}
 h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -35,15 +37,15 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{max-width:640px;margin:0 auto;padding:2px 18px 10px;border-bottom:4px solid var(--ink)}
+.top{background:#111;color:#fff;margin:0 calc(-1*env(safe-area-inset-right)) 0 calc(-1*env(safe-area-inset-left));padding:calc(env(safe-area-inset-top) + 6px) max(18px,calc((100% - 604px)/2)) 12px}
 .top-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .top h1{font-size:clamp(22px,7.5vw,30px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-row>div:last-child{flex:none}
-.top small{color:var(--mut);font-size:13px}
-.ver{font:600 13px Archivo,sans-serif;color:var(--mut);margin-top:4px}
-.bar{height:8px;background:var(--soft);margin-top:10px;position:relative}
+.top small{color:#bdbdbd;font-size:13px}
+.ver{font:600 13px Archivo,sans-serif;color:#bdbdbd;margin-top:4px}
+.bar{height:8px;background:#333;margin-top:10px;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .4s}
-.bar-l{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.bar-l{display:flex;justify-content:space-between;font-size:13px;color:#bdbdbd;margin-top:4px}
 </style>
 <header class="top">
   <div class="top-row">
@@ -373,8 +375,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.23';
+const VER='1.24';
 const CHANGELOG=[
+ ['1.24','prosinec 2026',['Černá hlavička až pod systémový čas, bez bílé mezery nahoře']],
  ['1.23','prosinec 2026',['Nový nadpis: Hubnu a ty?','Nadpis vždy na jednom řádku, váha vpravo nepřetéká']],
  ['1.22','prosinec 2026',['Trvanlivost potravin: v nákupu je označené, co zamrazit','Den předem připomínka: večer přendej z mrazáku do lednice','Maso a ryby se plánují spíš na začátek nákupního týdne','Volitelný doplňkový nákup čerstvého v Profilu']],
  ['1.21','prosinec 2026',['Nákupní seznam se zaškrtávacími políčky, koupené se přesune na konec','Kusy v nákupu zaokrouhlené nahoru na celé']],

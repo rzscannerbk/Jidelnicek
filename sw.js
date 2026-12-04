@@ -1,5 +1,5 @@
 // Service worker – offline běh. Při každé změně souborů zvyš VERZE (a VER v index.html).
-const VERZE = 'hubnuti-1.23';
+const VERZE = 'hubnuti-1.24';
 const SOUBORY = ['./', './index.html', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 // cizí zdroje, které se smí uložit pro offline (fonty, knihovny Firebase); Firestore a přihlášení nikdy
 const CIZI = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
