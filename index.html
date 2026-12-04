@@ -83,6 +83,9 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .meal li{display:inline}.meal li+li::before{content:" · "}
 .meal.done h3{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
 .meal{cursor:pointer;scroll-margin-top:12px}
+.meal.cur{background:light-dark(#f6f5f2,#1a1a1a);margin:0 -18px;padding:16px 18px;border-top-color:transparent}
+.tl{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.tlb{flex:1;height:6px;background:light-dark(#e4e4e4,#333)}.tlb i{display:block;height:100%;background:var(--red)}
+.tl span{font-size:13px;font-weight:700;white-space:nowrap}.tl span.late{color:var(--red)}
 .pt{border:0;background:none;padding:6px 0 10px;min-height:36px;font-weight:700;font-size:14px;color:var(--ink);display:flex;gap:6px;align-items:center}
 .pt span{color:var(--red)}
 .prep{margin:0 0 12px;padding:0 0 0 22px;font-size:15px;line-height:1.5}
@@ -102,7 +105,7 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .seg3,.seg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg3 button,.seg2 button{min-height:44px;border:2px solid var(--ink);background:var(--bg);font-weight:700;font-size:14px}
 .seg3 button.on,.seg2 button.on{background:var(--ink);color:var(--bg)}
-.dock{position:fixed;left:0;right:0;bottom:calc(58px + max(4px,calc(env(safe-area-inset-bottom) - 16px)));z-index:4;background:var(--bg);border-top:2px solid var(--ink);display:none;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.dock{position:fixed;left:0;right:0;bottom:calc(var(--tabh,60px) - 2px);z-index:4;background:var(--bg);border-top:2px solid var(--ink);display:none;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
 body.vj .dock{display:block}body.vj main{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
 .water{padding:6px 0;max-width:604px;margin:0 auto}
 .dock .days{max-width:604px;margin:0 auto;padding:6px 0;border-top:1px solid var(--line)}
@@ -336,8 +339,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.15';
+const VER='1.16';
 const CHANGELOG=[
+ ['1.16','prosinec 2026',['Aktuální jídlo má podbarvenou kartu a časovou osu, za jak dlouho jíst','Ťuknutím na Jídlo se posuneš rovnou na aktuální jídlo','Mezi dny a ikonami už nic neprosvítá']],
  ['1.15','prosinec 2026',['Řada dnů je dole mezi pitným režimem a ikonami, palcem na dosah']],
  ['1.14','prosinec 2026',['Nový nadpis: Hubnu do plavek']],
  ['1.13','prosinec 2026',['Po ťuknutí na Snědeno se stránka posune na další jídlo','Tlačítko Snědeno se pak změní na krátké Zrušit','Tlačítka u jídla se vejdou do jednoho řádku i na užším displeji']],
@@ -532,7 +536,13 @@ const hm=s=>{const[h,m]=(s||'07:00').split(':').map(Number);return h*60+m};
 const tm=v=>{v=((v%1440)+1440)%1440;return Math.floor(v/60)+':'+pad(v%60)};
 // řádky dne v pořadí podle služby: {j: index slotu, t: čas, lab: popisek}
 function dayRows(d){const sh=SHIFT[shiftOf(d)],b=hm(sh.base==='day'?S.p.dayS:sh.base==='night'?S.p.nightS:S.p.start);
- return sh.ord.map((j,k)=>({j,t:tm(b+sh.off[k]),lab:sh.lab?sh.lab[k]:SLOTS[j][0]}))}
+ return sh.ord.map((j,k)=>({j,t:tm(b+sh.off[k]),m:b+sh.off[k],lab:sh.lab?sh.lab[k]:SLOTS[j][0]}))}
+// aktuální jídlo = první nesnědené jídlo dneška; vrací {j, pct, txt}
+function curMeal(){if(dateOf(selDay)!==today())return null;const rows=dayRows(selDay),day=S.plan.days[selDay];const n=new Date(),now=n.getHours()*60+n.getMinutes();
+ let i=rows.findIndex(r=>!day[r.j].e&&r.m>=now-30);if(i<0){for(let k=rows.length-1;k>=0;k--)if(!day[rows[k].j].e){i=k;break}}if(i<0)return null;
+ const r=rows[i],prev=i?rows[i-1].m:r.m-180,left=r.m-now,pct=Math.max(0,Math.min(100,(now-prev)/Math.max(1,r.m-prev)*100));
+ const hm2=v=>{v=Math.abs(v);const h=Math.floor(v/60),m=v%60;return(h?h+' h ':'')+(m||!h?m+' min':'')};
+ return{j:r.j,pct,txt:left>5?'za '+hm2(left):left>=-5?'teď':hm2(left)+' po čase',late:left<-5}}
 function qty(q,u,s){if(!u)return'';if(u==='ks'){const v=Math.round(q*s*2)/2;return fmt(v,v%1?1:0)+' ks'}return fmt(Math.round(q*s/5)*5)+' '+u}
 function renderDays(){const st=pd(S.plan.start),t=today();
  document.getElementById('days').innerHTML=DN.map((n,d)=>{const x=new Date(st);x.setDate(x.getDate()+d);
@@ -552,10 +562,11 @@ function prepHtml(n,j){const p=PREP[n];if(!p)return'';const o=openPrep.has(selDa
 const BAN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 function renderMeals(){const day=S.plan.days[selDay],c=calc();let K=0,B=0,KE=0,BE=0;
- document.getElementById('meals').innerHTML=dayRows(selDay).map(({j,t,lab})=>{const x=day[j],m=MEALS[x.i],k=Math.round(m.k*x.s),b=Math.round(m.b*x.s);K+=k;B+=b;if(x.e){KE+=k;BE+=b}
+ const cur=curMeal();
+ document.getElementById('meals').innerHTML=dayRows(selDay).map(({j,t,lab})=>{const isC=cur&&cur.j===j;const x=day[j],m=MEALS[x.i],k=Math.round(m.k*x.s),b=Math.round(m.b*x.s);K+=k;B+=b;if(x.e){KE+=k;BE+=b}
   const two=x.c===2,box=x.c===1,f=S.fav.includes(m.n);
-  return`<div class="meal ${x.e?'done':''}" data-j="${j}"><div class="k num">${t}<small>${fmt(k)} kcal<br>${b} g bílk.</small></div><div>
-   <div class="slot">${lab}${two?'<span class="badge">UVAŘ 2 PORCE</span>':''}${box?'<span class="badge o">Z KRABIČKY</span>':''}</div><h3>${m.n}</h3>
+  return`<div class="meal ${x.e?'done':''} ${isC?'cur':''}" data-j="${j}"><div class="k num">${t}<small>${fmt(k)} kcal<br>${b} g bílk.</small></div><div>
+   <div class="slot">${lab}${two?'<span class="badge">UVAŘ 2 PORCE</span>':''}${box?'<span class="badge o">Z KRABIČKY</span>':''}</div><h3>${m.n}</h3>${isC?`<div class="tl"><div class="tlb"><i style="width:${cur.pct}%"></i></div><span class="${cur.late?'late':''}">${cur.txt}</span></div>`:''}
    ${box?`<div class="box">Uvařeno ${DV[selDay-1]} · jen ohřát, asi 3 minuty.</div>`:`<ul>${m.i.map(([n,q,u])=>`<li>${n}${u?' '+qty(q,u,x.s*(two?2:1)):''}</li>`).join('')}</ul>`}
    ${two?`<div class="box">Druhou porci hned po uvaření do krabičky a do lednice. Sníš ji ${DV[selDay+1]}.</div>`:''}
    ${box?'':prepHtml(m.n,j)}
@@ -579,7 +590,7 @@ function swapAt(d,j){const days=S.plan.days,x=days[d][j],used={};days.flat().for
 document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');const day=S.plan.days[selDay];
  if(!b||b.dataset.prep){const card=e.target.closest('.meal');if(!card)return;const k=selDay+'-'+card.dataset.j;openPrep.has(k)?openPrep.delete(k):openPrep.add(k);renderMeals();return}
  if(b.dataset.eat){const j=+b.dataset.eat,x=day[j];x.e=!x.e;save();renderMeals();
-  if(x.e){const cards=[...document.querySelectorAll('#meals .meal')],i=cards.findIndex(c=>+c.dataset.j===j),nx=cards.slice(i+1).find(c=>!c.classList.contains('done'));if(nx)setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'start'}),120)}
+  if(x.e){const cards=[...document.querySelectorAll('#meals .meal')],i=cards.findIndex(c=>+c.dataset.j===j),nx=document.querySelector('#meals .meal.cur')||cards.slice(i+1).find(c=>!c.classList.contains('done'));if(nx)setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'start'}),120)}
   return}
  if(b.dataset.swap)swapAt(selDay,+b.dataset.swap);
  if(b.dataset.fav){const n=MEALS[day[+b.dataset.fav].i].n;S.fav=S.fav.includes(n)?S.fav.filter(x=>x!==n):[...S.fav,n];renderFavs()}
@@ -737,15 +748,19 @@ const closeNews=()=>{document.getElementById('nwSheet').classList.remove('on');i
 document.getElementById('bNews').onclick=showNews;document.getElementById('nwClose').onclick=closeNews;document.getElementById('nwOk').onclick=closeNews;
 
 // ---------- navigace ----------
+// výška spodní lišty → dok s dny a vodou na ni přesně dosedne
+{const tb=document.getElementById('tabs'),set=()=>document.documentElement.style.setProperty('--tabh',tb.offsetHeight+'px');set();new ResizeObserver(set).observe(tb)}
 const TT={jidlo:'Hubnu do plavek',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Váha',profil:'Profil'};
 function tab(v){S.tab=v;saveLocal();document.body.classList.toggle('vj',v==='jidlo');if(v==='kal')renderCal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
-document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){const t=(new Date().getDay()+6)%7;if(selDay!==t){selDay=t;renderJidlo()}}tab(b.dataset.v)};
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){const t=(new Date().getDay()+6)%7;if(selDay!==t){selDay=t;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
+function scrollCur(){const c=document.querySelector('#meals .meal.cur');if(c)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'start'}),60)}
+setInterval(()=>{if(S.tab==='jidlo'&&dateOf(selDay)===today())renderMeals()},60000);
 function renderTop(){const start=sortedW()[0]?.w??S.p.w,now=curW(),g=S.p.goal,tot=Math.max(.1,start-g),lost=start-now;
  document.getElementById('tW').textContent=fmt(now,1)+' kg';document.getElementById('tGoal').textContent='cíl '+fmt(g,1)+' kg';
  document.getElementById('tBar').style.width=Math.max(0,Math.min(100,lost/tot*100))+'%';
  document.getElementById('tLost').textContent=(lost>=0?'shozeno ':'přibráno ')+fmt(Math.abs(lost),1)+' kg';document.getElementById('tLeft').textContent=now>g?'zbývá '+fmt(now-g,1)+' kg':'cíl splněn'}
 function renderAll(){renderTop();renderJidlo();renderCal();renderCvik();renderVaha();renderProfil()}
-renderAll();tab(S.tab||'jidlo');
+renderAll();tab(S.tab||'jidlo');if(S.tab==='jidlo')scrollCur();
 
 // ---------- přihlášení a Firebase (modul níže volá HUB) ----------
 const $L=id=>document.getElementById(id);
