@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // každý uživatel vidí a mění jen svůj dokument users/{uid}
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json', 'u', 'ver'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000;
+    }
+    // vše ostatní zakázáno
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
