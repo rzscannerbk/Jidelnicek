@@ -289,11 +289,11 @@ textarea.in{min-height:90px;font-size:13px}
 .tabs button.on{color:var(--red)}
 .pcell{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
 .plbl{font-size:11px;font-weight:600;color:var(--mut)}
-.tabs .plusb{position:absolute;left:50%;top:-14px;margin-left:-28px;width:56px;height:56px;min-height:0;border-radius:50%;border:4px solid var(--bg);background:var(--red);color:#fff;padding:0;animation:pls 1.8s infinite}
-.tabs .plusb span{font:400 34px/1 Archivo,sans-serif;display:block;transition:transform .2s;margin-top:-2px}
-.tabs .plusb.on{background:var(--ink);color:var(--bg);animation:none}.tabs .plusb.on span{transform:rotate(45deg)}
+.tabs .plusb{position:absolute;left:50%;top:-26px;margin-left:-37.5px;width:75px;height:75px;display:flex;align-items:center;justify-content:center;min-height:0;border-radius:50%;border:4px solid var(--bg);background:var(--red);color:#fff;padding:0;animation:pls 1.8s infinite}
+.tabs .plusb svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;transition:transform .2s}
+.tabs .plusb.on{background:var(--ink);color:var(--bg);animation:none}.tabs .plusb.on svg{transform:rotate(45deg)}
 @keyframes pls{0%{box-shadow:0 0 0 0 rgba(228,0,43,.55)}70%{box-shadow:0 0 0 14px rgba(228,0,43,0)}100%{box-shadow:0 0 0 0 rgba(228,0,43,0)}}
-.dock .days{padding-bottom:16px}
+.dock .days{padding-bottom:28px}
 .pmenu{position:fixed;inset:0;z-index:6;display:none}.pmenu.on{display:block}
 .pmenu .pbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
 .pmenu .pp{position:absolute;left:0;right:0;bottom:calc(var(--tabh,60px) - 2px);background:var(--bg);border-top:4px solid var(--ink);padding:8px max(18px,calc((100% - 604px)/2)) 22px;animation:pup .2s ease-out}
@@ -314,7 +314,7 @@ textarea.in{min-height:90px;font-size:13px}
 <nav class="tabs" id="tabs">
   <button data-v="jidlo" class="on"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Jídlo</button>
   <button data-v="cvik"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Cvičení</button>
-  <div class="pcell"><button class="plusb" id="plusb" aria-label="Další volby" aria-expanded="false"><span>+</span></button></div>
+  <div class="pcell"><button class="plusb" id="plusb" aria-label="Další volby" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v22M5 16h22"/></svg></button></div>
   <button data-v="vaha"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg>Hmotnost</button>
   <button data-v="kal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendář</button>
 </nav>
@@ -393,8 +393,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.27';
+const VER='1.28';
 const CHANGELOG=[
+ ['1.28','prosinec 2026',['Větší tlačítko + a plus přesně uprostřed kruhu']],
  ['1.27','prosinec 2026',['Nová spodní lišta: Jídlo, Cvičení, +, Hmotnost, Kalendář','Pod pulzujícím + je Nákupní seznam, Nový jídelníček a Profil']],
  ['1.26','prosinec 2026',['Ťuknutím na Jídlo se aktuální jídlo zastaví hned pod hlavičkou','Nesnědené jídlo zůstává aktuální ještě hodinu po svém čase']],
  ['1.25','prosinec 2026',['Hlavička zůstává nahoře na všech záložkách','Opravené přetékání „Cíl kolem“','Váha přejmenovaná na Hmotnost']],
