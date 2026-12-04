@@ -7,10 +7,20 @@
       ".firebaserc",
       "README.md",
       "firebase.json",
-      "firestore.rules"
+      "firestore.rules",
+      "tools/**"
     ],
     "cleanUrls": true,
     "headers": [
+      {
+        "source": "/ceny.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
       {
         "source": "/",
         "headers": [

@@ -1,5 +1,5 @@
 // Service worker – offline běh. Při každé změně souborů zvyš VERZE (a VER v index.html).
-const VERZE = 'hubnuti-1.34';
+const VERZE = 'hubnuti-1.35';
 const SOUBORY = ['./', './index.html', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 // cizí zdroje, které se smí uložit pro offline (fonty, knihovny Firebase); Firestore a přihlášení nikdy
 const CIZI = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
@@ -36,6 +36,8 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+  // ceny z letáků: řeší si je stránka sama (fetch no-store + localStorage)
+  if (own && url.pathname.endsWith('/ceny.json')) return;
   // Ostatní: nejdřív cache, pak síť a uložit.
   e.respondWith(
     caches.match(r).then(hit => hit || fetch(r).then(res => {
