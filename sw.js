@@ -1,5 +1,5 @@
 // Service worker – offline běh. Při každé změně souborů zvyš VERZE.
-const VERZE = 'hubnuti-v1';
+const VERZE = 'hubnuti-v2';
 const SOUBORY = ['./', './index.html', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -79,7 +79,11 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .meal ul{margin:6px 0 8px;padding:0;list-style:none;font-size:14px;color:var(--mut)}
 .meal li{display:inline}.meal li+li::before{content:" · "}
 .meal.done h3{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
-.chk{display:inline-flex;align-items:center;gap:6px}
+.meal{cursor:pointer}
+.pt{border:0;background:none;padding:6px 0 10px;min-height:36px;font-weight:700;font-size:14px;color:var(--ink);display:flex;gap:6px;align-items:center}
+.pt span{color:var(--red)}
+.prep{margin:0 0 12px;padding:0 0 0 22px;font-size:15px;line-height:1.5}
+.prep li{padding:3px 0}.prep li::marker{font-weight:800;color:var(--red)}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
 </style>
 <main>
@@ -295,6 +299,62 @@ const MEALS=[
 {t:'v',n:'Pstruh s pečenou zeleninou',k:430,b:42,i:[['pstruh (filé nebo celý)',200,'g'],['brambory',120,'g'],['cuketa',0.5,'ks'],['olivový olej',5,'ml']]},
 {t:'v',n:'Cizrnové kari se zeleninou a vejcem',k:430,b:24,i:[['cizrna (konzerva)',120,'g'],['drcená rajčata',150,'g'],['špenát',100,'g'],['vejce',2,'ks'],['kari koření',0,'']]}
 ];
+// příprava: [minuty, krok 1, krok 2, …]; množství se berou ze seznamu surovin
+const PREP={
+'Ovesná kaše s jogurtem a borůvkami':[10,'Vločky zalij mlékem a vař na mírném ohni 3–5 minut za stálého míchání.','Odstav, nech minutu dojít a vmíchej polovinu jogurtu.','Nahoru dej zbytek jogurtu a borůvky (mražené stačí krátce ohřát v kaši).'],
+'Míchaná vejce se šunkou a chlebem':[10,'Šunku nakrájej na proužky a krátce opeč na nepřilnavé pánvi bez tuku.','Vejce rozšlehej se špetkou soli a pepře, vlij na pánev.','Na mírném ohni pomalu stahuj stěrkou ke středu, sundej, dokud jsou ještě vláčná.','Podávej s chlebem a nakrájeným rajčetem.'],
+'Tvaroh s jablkem a ořechy':[5,'Tvaroh vyšlehej vidličkou dohladka, případně s trochou vody nebo mléka.','Jablko nastrouhej nebo nakrájej na kostičky a vmíchej.','Posyp nasekanými ořechy a skořicí.'],
+'Chléb s cottage a paprikou':[5,'Chléb můžeš opéct v toustovači.','Namaž cottage, osol a opepři.','Nahoru dej proužky papriky.'],
+'Řecký jogurt s müsli a banánem':[3,'Jogurt dej do misky.','Přidej nakrájený banán a posyp müsli těsně před jídlem, ať nezvláční.'],
+'Omeleta se špenátem a sýrem':[10,'Vejce rozšlehej se solí a pepřem.','Na pánvi s pár kapkami oleje nech zavadnout špenát (1 minuta).','Zalij vejci, na mírném ohni nech stáhnout, posyp strouhaným sýrem.','Přelož napůl, přikryj pokličkou a minutu dojdi. Podávej s chlebem.'],
+'Ovesné lívance s tvarohem':[15,'Vločky rozmixuj nebo nech jak jsou, smíchej s vejci a polovinou tvarohu na husté těsto (případně lžíce mléka).','Na nepřilnavé pánvi s kapkou oleje dělej malé lívance, z každé strany 2 minuty.','Podávej se zbytkem tvarohu a jahodami.'],
+'Skyr s jahodami':[2,'Skyr promíchej s jahodami (mražené nech chvíli povolit nebo krátce ohřej v mikrovlnce).'],
+'Jablko a mandle':[1,'Jablko omyj, nakrájej a sněz s mandlemi. Mandle si odvaž dopředu – je snadné jich sníst víc.'],
+'Cottage s rajčaty':[3,'Rajčata nakrájej, smíchej s cottage, osol, opepři, případně přidej pažitku.'],
+'Šunka s okurkou a krajícem chleba':[3,'Chléb, šunku a plátky okurky poskládej na sebe, případně tence namaž hořčicí.'],
+'Kefír a banán':[2,'Vypij kefír a sněz banán, nebo obojí rozmixuj na koktejl.'],
+'Vařená vejce s paprikou':[12,'Vejce vlož do vroucí vody a vař 9–10 minut natvrdo.','Zchlaď studenou vodou, oloupej.','Podávej s nakrájenou paprikou, osol. Klidně uvař víc vajec na 2–3 dny dopředu.'],
+'Tuňák s rýžovými chlebíčky':[3,'Tuňáka sceď, rozmačkej vidličkou se špetkou pepře a pár kapkami citronu.','Rozlož na rýžové chlebíčky.'],
+'Tvarohová pomazánka s mrkví':[5,'Tvaroh rozmíchej se solí, pepřem a jemně nastrouhanou mrkví.','Namaž na rýžové chlebíčky.'],
+'Kuřecí prsa, rýže a brokolice':[25,'Rýži propláchni a vař ve dvojnásobku osolené vody 12 minut pod pokličkou, pak 5 minut nech dojít.','Kuřecí prsa naklepej na stejnou tloušťku, osol, opepři, okoř (paprika, česnek).','Opeč na oleji 5–6 minut z každé strany, nech 3 minuty odpočinout a nakrájej.','Brokolici vař v páře nebo ve vodě 4–5 minut, ať zůstane křupavá.'],
+'Hovězí guláš s chlebem':[120,'Cibuli nakrájej nadrobno a osmahni na lžíci oleje dozlatova.','Přidej maso na kostky, opeč ze všech stran, odstav a vmíchej mletou papriku.','Podlij vodou, přidej kmín, majoránku, sůl, pepř a dus pod pokličkou 1,5–2 hodiny doměkka, průběžně podlévej.','Uvař rovnou 3–4 porce, guláš druhý den chutná ještě líp a jde zamrazit.'],
+'Losos s brambory a salátem':[30,'Brambory oloupej, nakrájej a vař v osolené vodě 15–20 minut.','Losos osol, opepři, pokapej citronem.','Opeč na pánvi kůží dolů 4–5 minut, otoč a dopeč 2–3 minuty (nebo trouba 200 °C, 12 minut).','Salát natrhej, zakápni citronem a trochou oleje.'],
+'Krůtí na paprice s těstovinami':[25,'Těstoviny uvař podle návodu na obalu.','Krůtí nakrájej na nudličky, osol a opeč na oleji 5 minut.','Přidej nakrájenou papriku, lžičku mleté papriky, podlij trochou vody a duš 5 minut.','Odstav a vmíchej jogurt (do vroucího by se srazil). Podávej s těstovinami.'],
+'Čočka na kyselo s vejcem':[35,'Čočku propláchni a vař v neosolené vodě 25–30 minut doměkka (červená čočka stačí 15 minut).','Osol, přidej lžíci octa, prolisovaný česnek a lžičku hořčice, krátce provař.','Vejce uvař natvrdo (9 minut) nebo osmaž s kapkou oleje.','Podávej s okurkou a chlebem.'],
+'Kuřecí rizoto se zeleninou':[30,'Kuře nakrájej na kostky, osol a opeč na oleji 5 minut.','Přidej rýži, krátce orestuj a zalij dvojnásobkem vody nebo vývaru.','Vař pod pokličkou 10 minut, přidej zeleninu a vař dalších 7 minut.','Posyp strouhaným parmazánem.'],
+'Vepřová panenka, kaše a fazolky':[35,'Brambory oloupej, vař v osolené vodě 20 minut, sceď a rozmačkej s teplým mlékem.','Panenku osol, opepři, opeč na pánvi ze všech stran (6 minut).','Dopeč v troubě na 180 °C 10–12 minut, nech 5 minut odpočinout a nakrájej.','Fazolky vař 6–8 minut v osolené vodě.'],
+'Chilli con carne s rýží':[35,'Na lžíci oleje osmahni nakrájenou cibuli, přidej maso a opékej, dokud nezhnědne.','Přidej lžičku chilli, kmín, papriku, drcená rajčata a propláchnuté fazole.','Duš 20 minut, podle potřeby podlij vodou.','Mezitím uvař rýži. Chilli jde dobře uvařit na víc dní.'],
+'Treska s brambory a mrkvovým salátem':[30,'Brambory vař v osolené vodě 15–20 minut.','Tresku (rozmraženou a osušenou) osol, opepři, pokapej citronem.','Peč v troubě na 200 °C 12–15 minut nebo opeč na pánvi 3 minuty z každé strany.','Mrkev nastrouhej, okořeň citronem a špetkou cukru nebo sladidla.'],
+'Kuřecí tortilla se zeleninou':[20,'Kuřecí prsa nakrájej na nudličky, okořeň (paprika, česnek, sůl) a opeč 6–8 minut.','Jogurt smíchej se solí a prolisovaným česnekem na dresink.','Tortilly krátce nahřej na suché pánvi.','Naplň salátem, masem a dresinkem a zabal.'],
+'Zapečené kuře se zeleninou a mozzarellou':[30,'Troubu předehřej na 200 °C.','Zeleninu dej do pekáčku, osol a okořeň, kuře nakrájené na kostky dej navrch.','Peč 20 minut, pak posyp natrhanou mozzarellou a peč ještě 5 minut.'],
+'Tvarohová pomazánka s chlebem a zeleninou':[5,'Tvaroh rozmíchej se solí, pepřem, pažitkou nebo cibulkou.','Namaž na chléb a podávej s ředkvičkami nebo okurkou.'],
+'Tuňákový salát s vejcem a fazolemi':[15,'Vejce uvař natvrdo (9 minut), zchlaď a nakrájej.','Tuňáka a fazole sceď.','Smíchej se zeleninou (salát, rajče, cibulka), zakápni olejem, citronem, osol a opepři.'],
+'Zeleninová omeleta s krajícem chleba':[10,'Papriku nakrájej a 2 minuty orestuj na kapce oleje.','Zalij rozšlehanými vejci se solí, posyp sýrem.','Na mírném ohni pod pokličkou nech ztuhnout (3–4 minuty). Podávej s chlebem.'],
+'Krůtí karbanátky se salátem':[25,'Maso smíchej se solí, pepřem, prolisovaným česnekem a trochou nastrouhané cibule (případně 1 vejcem).','Vytvaruj 4–5 placiček a opeč na kapce oleje 4 minuty z každé strany.','Podávej se salátem z rajčat a listového salátu a s chlebem.'],
+'Řecký salát s grilovaným kuřetem':[20,'Kuře osol, okořeň oreganem a opeč na pánvi 5–6 minut z každé strany, nakrájej.','Okurku a rajčata nakrájej na kostky, přidej cibuli, případně olivy.','Navrch dej nadrobený sýr a kuře, zakápni olejem a citronem.'],
+'Kuřecí vývar s masem a nudlemi':[75,'Stehna dej do studené vody (asi 1,5 l), přiveď k varu a sbírej pěnu.','Přidej nakrájenou mrkev, celer, sůl, pepř a nech táhnout 60 minut.','Maso vyndej, obereš od kostí a vrať do polévky.','Nudle uvař zvlášť a přidej do talíře. Vývar vydrží 3 dny v lednici.'],
+'Šopský salát s cottage a chlebem':[10,'Rajčata, okurku a papriku nakrájej na kostky, přidej cibuli.','Osol, opepři, zakápni octem nebo citronem.','Navrch dej cottage a podávej s chlebem.'],
+'Shakshuka – vejce v rajčatové omáčce':[25,'Na kapce oleje osmahni cibuli a papriku 5 minut.','Přidej drcená rajčata, kmín, papriku, sůl, pepř a duš 10 minut.','Udělej v omáčce důlky, rozklepni do nich vejce.','Přikryj pokličkou a vař 5–7 minut, dokud bílky neztuhnou. Podávej s chlebem.'],
+'Avokádový toast s vejci':[10,'Toasty opeč.','Avokádo rozmačkej vidličkou se solí, pepřem a citronem.','Vejce uvař nahniličko (6 minut) nebo osmaž s kapkou oleje.','Namaž avokádo, navrch vejce a plátky rajčete.'],
+'Overnight oats s tvarohem a malinami':[5,'Večer smíchej vločky, mléko a tvaroh v uzavíratelné nádobě.','Nahoru dej maliny a nech přes noc v lednici.','Ráno promíchej, můžeš jíst studené.'],
+'Frittata s cuketou a šunkou':[20,'Cuketu nakrájej na tenká kolečka a 3 minuty orestuj na kapce oleje.','Přidej nakrájenou šunku a zalij rozšlehanými vejci se solí.','Pod pokličkou na mírném ohni nech ztuhnout 8–10 minut (nebo dopeč v troubě na 180 °C). Podávej s chlebem.'],
+'Hummus se zeleninovými tyčinkami':[5,'Mrkev a okurku nakrájej na tyčinky a namáčej do hummusu. Hummus si odvaž, je dost kalorický.'],
+'Skyr s kakaem a banánem':[3,'Skyr vymíchej s kakaem (případně se sladidlem) dohladka.','Navrch dej nakrájený banán.'],
+'Edamame se solí':[6,'Mražené edamame vhoď do vroucí osolené vody a vař 4–5 minut.','Sceď, posyp hrubou solí a vymačkávej boby z lusků.'],
+'Kuřecí teriyaki s rýží a zeleninou':[25,'Uvař rýži.','Kuře nakrájej na kostky a opeč na oleji 5–6 minut.','Přidej wok zeleninu a smaž na silném ohni 4–5 minut.','Vmíchej teriyaki omáčku a krátce prohřej.'],
+'Špagety boloňské s libovým masem':[30,'Na kapce oleje osmahni nakrájenou cibuli, přidej maso a opékej, dokud nezhnědne.','Přidej drcená rajčata, oregano, bazalku, sůl, pepř a duš 15 minut.','Mezitím uvař špagety podle obalu.','Podávej s omáčkou, posyp parmazánem.'],
+'Kuřecí kari s rýží':[30,'Uvař rýži.','Kuře nakrájej na kostky a opeč na oleji 5 minut, přidej lžíci kari koření.','Zalij kokosovým mlékem a trochou vody, duš 8 minut.','Na konec vmíchej špenát a nech zavadnout.'],
+'Mexická miska s rýží, fazolemi a kuřetem':[25,'Uvař rýži.','Kuře okořeň (kmín, paprika, chilli, sůl) a opeč 5–6 minut z každé strany, nakrájej.','Fazole a kukuřici sceď a prohřej.','Do misky dej rýži, fazole, kukuřici, kuře a salsu.'],
+'Těstovinový salát s tuňákem':[20,'Těstoviny uvař, sceď a nech vychladnout.','Tuňáka sceď, rajčata rozpůl.','Smíchej s jogurtem, solí, pepřem a citronem. Vydrží v krabičce do druhého dne.'],
+'Kuskus s kuřetem a pečenou zeleninou':[30,'Cuketu a papriku nakrájej, zakápni olejem, osol a peč na 200 °C 20 minut.','Kuře okořeň a opeč na pánvi 5–6 minut z každé strany.','Kuskus zalij stejným objemem vroucí osolené vody, přikryj a nech 5 minut nabobtnat.','Kuskus načechrej vidličkou a smíchej se zeleninou, navrch kuře.'],
+'Gnocchi se špenátem a kuřetem':[20,'Kuře nakrájej na kousky a opeč na kapce oleje 6 minut.','Gnocchi uvař ve vroucí vodě (vyplavou za 2–3 minuty) nebo je rovnou opeč na pánvi.','Přidej špenát a smetanu, osol, opepři, přidej česnek a prohřej 2 minuty.','Smíchej s gnocchi a kuřetem.'],
+'Krevety se zeleninou z woku':[15,'Rýžové nudle zalij vroucí vodou a nech 5 minut stát, sceď.','Na rozpálené pánvi s kapkou oleje smaž zeleninu 4 minuty.','Přidej rozmražené krevety a smaž 2–3 minuty, dokud nezrůžoví.','Přidej nudle a sójovou omáčku, promíchej.'],
+'Caesar salát s kuřetem (lehký dresink)':[20,'Kuře osol, opepři a opeč 5–6 minut z každé strany, nakrájej.','Jogurt smíchej s polovinou parmazánu, česnekem, citronem, hořčicí a pepřem.','Toast opeč a nakrájej na kostičky.','Salát natrhej, smíchej s dresinkem, navrch kuře, krutony a zbytek parmazánu.'],
+'Cuketa plněná krůtím masem':[35,'Troubu předehřej na 200 °C. Cuketu podélně rozpůl a vydlab lžičkou.','Maso orestuj s cibulí 5 minut, přidej drcená rajčata, vydlabanou dužinu, sůl a oregano.','Naplň cuketu, posyp mozzarellou.','Peč 20–25 minut.'],
+'Kuřecí fajitas':[20,'Kuře nakrájej na nudličky, okořeň (kmín, paprika, chilli, sůl).','Opeč na rozpálené pánvi 5 minut, přidej proužky papriky a cibule a opékej dalších 4–5 minut.','Tortillu nahřej na suché pánvi.','Naplň směsí a jogurtem.'],
+'Pstruh s pečenou zeleninou':[35,'Troubu předehřej na 200 °C. Brambory a cuketu nakrájej, zakápni olejem, osol a peč 15 minut.','Pstruha osol, okořeň, vlož do něj plátek citronu.','Přidej pstruha k zelenině a peč dalších 15–18 minut.'],
+'Cizrnové kari se zeleninou a vejcem':[25,'Na kapce oleje osmahni cibuli a lžíci kari koření.','Přidej propláchnutou cizrnu a drcená rajčata, duš 10 minut.','Vmíchej špenát a nech zavadnout.','Vejce uvař natvrdo, rozpůl a dej navrch.']
+};
 // [název, typ, podíl kcal, posun od snídaně v minutách]
 const SLOTS=[['Snídaně','s',.25,0],['Svačina','x',.1,180],['Oběd','o',.3,330],['Svačina','x',.1,510],['Večeře','v',.25,690]];
 const slotTime=j=>{const[h,m]=(S.p.start||'07:00').split(':').map(Number);const t=h*60+m+SLOTS[j][3];return Math.floor(t/60)%24+':'+pad(t%60)};
@@ -348,16 +408,21 @@ function qty(q,u,s){if(!u)return'';if(u==='ks'){const v=Math.round(q*s*2)/2;retu
 function renderDays(){const st=pd(S.plan.start),t=today();
  document.getElementById('days').innerHTML=DN.map((n,d)=>{const x=new Date(st);x.setDate(x.getDate()+d);
   return`<button data-d="${d}" class="${d===selDay?'on':''} ${ds(x)===t?'today':''}">${n}<small>${x.getDate()}.${x.getMonth()+1}.</small></button>`}).join('')}
+const openPrep=new Set();
+function prepHtml(n,j){const p=PREP[n];if(!p)return'';const o=openPrep.has(selDay+'-'+j);
+ return`<button class="pt" data-prep="${j}" aria-expanded="${o}">Příprava · ${p[0]} min <span>${o?'▴':'▾'}</span></button>${o?`<ol class="prep">${p.slice(1).map(s=>`<li>${s}</li>`).join('')}</ol>`:''}`}
 function renderMeals(){const day=S.plan.days[selDay],c=calc();let K=0,B=0,KE=0,BE=0;
  document.getElementById('meals').innerHTML=day.map((x,j)=>{const m=MEALS[x.i],k=Math.round(m.k*x.s),b=Math.round(m.b*x.s);K+=k;B+=b;if(x.e){KE+=k;BE+=b}
-  return`<div class="meal ${x.e?'done':''}"><div class="k num">${slotTime(j)}<small>${fmt(k)} kcal<br>${b} g bílk.</small></div><div>
+  return`<div class="meal ${x.e?'done':''}" data-j="${j}"><div class="k num">${slotTime(j)}<small>${fmt(k)} kcal<br>${b} g bílk.</small></div><div>
    <div class="slot">${SLOTS[j][0]}</div><h3>${m.n}</h3><ul>${m.i.map(([n,q,u])=>`<li>${n}${u?' '+qty(q,u,x.s):''}</li>`).join('')}</ul>
+   ${prepHtml(m.n,j)}
    <div class="row"><button class="btn s" data-eat="${j}">${x.e?'Zrušit snědeno':'Snědeno'}</button><button class="btn s" data-swap="${j}">Vyměnit</button></div></div></div>`}).join('');
  document.getElementById('dK').textContent=fmt(KE);document.getElementById('dB').textContent=fmt(BE)+' g';
  document.getElementById('dKt').textContent=`plán ${fmt(K)} z cíle ${fmt(c.kcal)} kcal`;document.getElementById('dBt').textContent=`plán ${B} z cíle ${c.prot} g`;
  document.getElementById('dKm').style.width=Math.min(100,KE/c.kcal*100)+'%';document.getElementById('dBm').style.width=Math.min(100,BE/c.prot*100)+'%'}
 document.getElementById('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;selDay=+b.dataset.d;renderDays();renderMeals()};
-document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const day=S.plan.days[selDay];
+document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');const day=S.plan.days[selDay];
+ if(!b||b.dataset.prep){const card=e.target.closest('.meal');if(!card)return;const k=selDay+'-'+card.dataset.j;openPrep.has(k)?openPrep.delete(k):openPrep.add(k);renderMeals();return}
  if(b.dataset.eat){const x=day[+b.dataset.eat];x.e=!x.e}
  if(b.dataset.swap){const j=+b.dataset.swap,used={};S.plan.days.flat().forEach(x=>used[x.i]=(used[x.i]||0)+1);const i=pick(SLOTS[j][1],used,day[j].i);day[j]={i,s:scaleFor(MEALS[i],SLOTS[j][2]),e:false}}
  save();renderMeals()};
