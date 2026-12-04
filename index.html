@@ -299,7 +299,12 @@ textarea.in{min-height:90px;font-size:13px}
 .sheet .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--ink);padding-bottom:10px;max-width:640px;width:100%;margin:0 auto}
 .sheet .bd{flex:1;overflow:auto;max-width:640px;width:100%;margin:0 auto}
 .shop{list-style:none;padding:0;margin:0}
-.shop li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.shop li{border-bottom:1px solid var(--line)}
+.shop label{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:48px;cursor:pointer}
+.shop input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;border:2px solid var(--ink);margin:0;display:grid;place-content:center;background:var(--bg)}
+.shop input:checked{background:var(--ink)}.shop input:checked::after{content:'';width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.shop .nm{flex:1}.shop li.ok .nm,.shop li.ok b{color:var(--mut);text-decoration:line-through}
+.shop li.ok{background:none}.shop li.sep{border-bottom:2px solid var(--ink)}
 .pl{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
 .pl .cnt{font-stretch:125%;font-weight:800;font-size:clamp(80px,30vw,150px);line-height:.9;font-variant-numeric:tabular-nums}
 .pl .cnt.rest{color:var(--mut)}
@@ -311,7 +316,7 @@ textarea.in{min-height:90px;font-size:13px}
 </style>
 <div class="sheet" id="shSheet" role="dialog" aria-label="Nákupní seznam">
   <div class="hd"><div><h2 style="font-size:24px">Nákup na týden</h2><div class="lbl" id="shRange"></div></div><button class="x" id="shClose" aria-label="Zavřít">✕</button></div>
-  <div class="bd"><ul class="shop" id="shop"></ul><div class="row" style="padding:14px 0"><button class="btn p" id="shCopy">Zkopírovat seznam</button></div></div>
+  <div class="bd"><div class="lbl" id="shCount" style="padding:10px 0 2px"></div><ul class="shop" id="shop"></ul><div class="row" style="padding:14px 0"><button class="btn p" id="shCopy">Zkopírovat zbývající</button><button class="btn" id="shReset">Odškrtnout vše</button></div></div>
 </div>
 <div class="sheet" id="plSheet" role="dialog" aria-label="Trénink">
   <div class="hd"><span class="lbl num" id="plPos">1 / 20</span><button class="btn s" id="plEnd">Ukončit</button></div>
@@ -356,8 +361,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.20';
+const VER='1.21';
 const CHANGELOG=[
+ ['1.21','prosinec 2026',['Nákupní seznam se zaškrtávacími políčky, koupené se přesune na konec','Kusy v nákupu zaokrouhlené nahoru na celé']],
  ['1.20','prosinec 2026',['Den noční služby je běžný den, večeře hodinu před službou a navíc svačina ve službě ve 23:00','Den po noční je běžný den','Opravené přetékající rámečky v Profilu','Zablokovaný zoom dvěma prsty']],
  ['1.19','prosinec 2026',['Když jsi pozadu s pitím, lišta vody zčervená a ukáže o kolik','Banner „Napij se“, když dlouho nepiješ; zavřeš ho přejetím nahoru']],
  ['1.18','prosinec 2026',['Mezi dny se dá přejíždět prstem i na spodní liště s dny a pitným režimem']],
@@ -661,11 +667,21 @@ document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');
  save();renderMeals()};
 document.getElementById('bNewWeek').onclick=()=>{const b=document.getElementById('bNewWeek');if(b.dataset.c){delete b.dataset.c;b.textContent='Nový jídelníček';newWeek();renderJidlo();toast('Nový jídelníček od '+fd(addD(shopDate(),1)))}else{b.dataset.c=1;b.textContent='Opravdu přegenerovat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Nový jídelníček'},3000)}};
 function shopList(){const m={},a=idxOf(addD(shopDate(),1));S.plan.days.slice(a,a+7).flatMap((d,k)=>d.filter((x,j)=>j<5||shiftOf(a+k)==='N')).forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
- return Object.entries(m).sort().map(([k,v])=>{const[n,u]=k.split('|');return[n,u==='ks'?fmt(Math.ceil(v*2)/2,(Math.ceil(v*2)/2)%1?1:0)+' ks':(v>=1000?fmt(v/1000,1)+(u==='g'?' kg':' l'):fmt(Math.ceil(v/10)*10)+' '+u)]})}
-document.getElementById('bShop').onclick=()=>{const s=shopDate();document.getElementById('shRange').textContent=`${fd(addD(s,1))} – ${fd(addD(s,7))} · nákup ${s===today()?'dnes':fd(s)}`;document.getElementById('shop').innerHTML=shopList().map(([n,q])=>`<li><span>${n}</span><b class="num">${q}</b></li>`).join('');document.getElementById('shSheet').classList.add('on')};
+ return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'cs')).map(([k,v])=>{const[n,u]=k.split('|');return[n,u==='ks'?fmt(Math.ceil(v-0.01))+' ks':(v>=1000?fmt(v/1000,1)+(u==='g'?' kg':' l'):fmt(Math.ceil(v/10)*10)+' '+u)]})}
+// zaškrtávání nákupu: ukládá se k nákupnímu dni, s novým týdnem se vynuluje
+const shopChk=()=>{const k=shopDate();if(!S.shopChk||S.shopChk.k!==k)S.shopChk={k,n:[]};return S.shopChk};
+function renderShop(){const s=shopDate(),ch=shopChk().n,all=shopList(),open=all.filter(([n])=>!ch.includes(n)),done=all.filter(([n])=>ch.includes(n));
+ document.getElementById('shRange').textContent=`${fd(addD(s,1))} – ${fd(addD(s,7))} · nákup ${s===today()?'dnes':fd(s)}`;
+ document.getElementById('shCount').textContent=done.length?`V košíku ${done.length} z ${all.length}`:`${all.length} položek`;
+ const li=([n,q],ok,last)=>`<li class="${ok?'ok':''} ${last?'sep':''}"><label><input type="checkbox" data-n="${n}" ${ok?'checked':''}><span class="nm">${n}</span><b class="num">${q}</b></label></li>`;
+ document.getElementById('shop').innerHTML=open.map((x,i)=>li(x,false,done.length&&i===open.length-1)).join('')+done.map(x=>li(x,true)).join('');
+ document.getElementById('shReset').style.display=done.length?'':'none'}
+document.getElementById('bShop').onclick=()=>{renderShop();document.getElementById('shSheet').classList.add('on')};
+document.getElementById('shop').onchange=e=>{const n=e.target.dataset.n;if(!n)return;const c=shopChk();c.n=e.target.checked?[...c.n,n]:c.n.filter(x=>x!==n);save();setTimeout(renderShop,180)};
+document.getElementById('shReset').onclick=()=>{shopChk().n=[];save();renderShop()};
 document.getElementById('shClose').onclick=()=>document.getElementById('shSheet').classList.remove('on');
 const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Zkopírováno'),()=>toast('Kopírování se nepovedlo'));
-document.getElementById('shCopy').onclick=()=>copy(shopList().map(([n,q])=>`${n} – ${q}`).join('\n'));
+document.getElementById('shCopy').onclick=()=>{const ch=shopChk().n;copy(shopList().filter(([n])=>!ch.includes(n)).map(([n,q])=>`${n} – ${q}`).join('\n'))};
 
 // ---------- kalendář služeb ----------
 const MN=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
