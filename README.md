@@ -8,5 +8,12 @@ Osobní PWA: týdenní jídelníček s přepočtem porcí na denní cíl kalori�
 
 ## Nasazení
 
-GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `(root)`.
+Firebase Hosting, projekt `hubnuti-91140` → https://hubnuti-91140.web.app
+
+```
+firebase login
+firebase deploy --only hosting
+```
+
+`index.html`, `sw.js` a `manifest.json` se necachují (viz `firebase.json`), nová verze je v telefonu hned.
 Na iPhonu otevřít v Safari → Sdílet → Přidat na plochu.
