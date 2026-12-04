@@ -242,6 +242,9 @@ textarea.in{min-height:90px;font-size:13px}
         <option value="o">obědy</option>
         <option value="v">večeře</option>
         <option value="ov">obědy i večeře</option></select></label>
+      <label class="w">Nakupuji v<select class="in" id="pShop">
+        <option value="1">pondělí</option><option value="2">úterý</option><option value="3">středu</option><option value="4">čtvrtek</option>
+        <option value="5">pátek</option><option value="6">sobotu</option><option value="0">neděli</option></select></label>
       <label class="w">Aktivita mimo cvičení<select class="in" id="pAct">
         <option value="1.35">sedavá (kancelář, auto)</option>
         <option value="1.5">lehká (služba částečně v chůzi)</option>
@@ -305,7 +308,7 @@ textarea.in{min-height:90px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:700;z-index:20;display:none}
 </style>
 <div class="sheet" id="shSheet" role="dialog" aria-label="Nákupní seznam">
-  <div class="hd"><h2 style="font-size:24px">Nákup na 7 dní</h2><button class="x" id="shClose" aria-label="Zavřít">✕</button></div>
+  <div class="hd"><div><h2 style="font-size:24px">Nákup na týden</h2><div class="lbl" id="shRange"></div></div><button class="x" id="shClose" aria-label="Zavřít">✕</button></div>
   <div class="bd"><ul class="shop" id="shop"></ul><div class="row" style="padding:14px 0"><button class="btn p" id="shCopy">Zkopírovat seznam</button></div></div>
 </div>
 <div class="sheet" id="plSheet" role="dialog" aria-label="Trénink">
@@ -341,7 +344,7 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 // verze – drž stejnou jako VERZE v sw.js
 const VER='1.17';
 const CHANGELOG=[
- ['1.17','prosinec 2026',['Dnešek je v řadě dnů vždy uprostřed (3 dny zpět, 3 dopředu)','Nový jídelníček a nákupní seznam počítají od dneška na 7 dní','Krevety vyřazeny z jídelníčku','Tlačítka pod jídly už nezalézají pod spodní lištu']],
+ ['1.17','prosinec 2026',['Dnešek je v řadě dnů vždy uprostřed (3 dny zpět, 3 dopředu)','Nákupní den v Profilu (výchozí pátek): nákupní seznam je vždy na 7 dní po něm, třeba so–pá','Nový jídelníček mění jen dny, na které ještě nemáš nakoupeno','Krevety vyřazeny z jídelníčku','Tlačítka pod jídly už nezalézají pod spodní lištu']],
  ['1.16','prosinec 2026',['Aktuální jídlo má podbarvenou kartu a časovou osu, za jak dlouho jíst','Ťuknutím na Jídlo se posuneš rovnou na aktuální jídlo','Mezi dny a ikonami už nic neprosvítá']],
  ['1.15','prosinec 2026',['Řada dnů je dole mezi pitným režimem a ikonami, palcem na dosah']],
  ['1.14','prosinec 2026',['Nový nadpis: Hubnu do plavek']],
@@ -501,7 +504,7 @@ const today=()=>ds(new Date());
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const fmt=(n,d=0)=>n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
 // u = čas poslední změny (synchronizace), uid = přihlášený účet
-function norm(n){n=n||{};const d={p:{sex:'m',age:46,h:181,w:88,goal:75,act:1.5,tempo:0.5,start:'07:00',dayS:'06:00',nightS:'18:00',cook:''},wl:[{d:today(),w:88}],wa:[],plan:null,wo:[],lvl:0,tab:'jidlo',shifts:{},fav:[],ban:[],water:{},seen:null,u:0,uid:null};
+function norm(n){n=n||{};const d={p:{sex:'m',age:46,h:181,w:88,goal:75,act:1.5,tempo:0.5,start:'07:00',dayS:'06:00',nightS:'18:00',cook:'',shopDay:5},wl:[{d:today(),w:88}],wa:[],plan:null,wo:[],lvl:0,tab:'jidlo',shifts:{},fav:[],ban:[],water:{},seen:null,u:0,uid:null};
  const o=Object.assign({},d,n);o.p=Object.assign({},d.p,n.p||{});for(const k of['wl','wa','wo','fav','ban'])if(!Array.isArray(o[k]))o[k]=d[k];for(const k of['shifts','water'])if(!o[k]||typeof o[k]!=='object')o[k]={};return o}
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -522,9 +525,9 @@ function pick(type,used,not){let c=MEALS.map((m,i)=>[m,i]).filter(([m,i])=>m.t==
  const nb=c.filter(([m])=>!S.ban.includes(m.n));if(nb.length)c=nb;
  const eff=([m,i])=>(used[i]||0)/(S.fav.includes(m.n)?2:1);
  const min=Math.min(...c.map(eff));const pool=c.filter(x=>eff(x)===min);return pool[Math.floor(Math.random()*pool.length)][1]}
-// jídelníček je posuvné okno: start = dnes−3, 10 dnů (zobrazeno 7 s dneškem uprostřed, nákup na dnes až +6)
+// jídelníček je posuvné okno: start = dnes−3, 17 dnů (zobrazeno 7 s dneškem uprostřed, dopředu tolik, aby byl připravený celý nákupní týden)
 // vaření na 2 dny: dvojice podle data (sudý den uvař 2 porce, lichý z krabičky); c:2 = uvař, c:1 = z krabičky
-const WIN=10,TODAY=3;
+const WIN=17,TODAY=3;
 const addD=(s,n)=>{const x=pd(s);x.setDate(x.getDate()+n);return ds(x)};
 const winStart=()=>addD(today(),-TODAY);
 const eDay=s=>Math.round(pd(s).getTime()/864e5);
@@ -541,7 +544,12 @@ function syncWindow(from){const st=winStart(),old={};
   const nd=genDay(date,used,days[k-1]||old[addD(date,-1)]);if(o)o.forEach((x,j)=>{if(x.e)nd[j]=x});days.push(nd)}
  S.plan={start:st,days};
  days.forEach((d,k)=>d.forEach((x,j)=>{if(MEALS[x.i].off)swapAt(k,j)}))}
-function newWeek(){syncWindow(TODAY);save()}
+// nákupní den (getDay: 0 = ne … 6 = so); nákup pokrývá 7 dní po nejbližším nákupním dni
+const shopDate=()=>{const t=pd(today()),sd=+(S.p.shopDay??5);t.setDate(t.getDate()+((sd-t.getDay()+7)%7));return ds(t)};
+const idxOf=s=>eDay(s)-eDay(S.plan.start);
+const fd=s=>{const x=pd(s);return DN[(x.getDay()+6)%7].toLowerCase()+' '+x.getDate()+'. '+(x.getMonth()+1)+'.'};
+// nový jídelníček mění jen dny, na které ještě není nakoupeno (po nejbližším nákupním dni)
+function newWeek(){syncWindow(idxOf(addD(shopDate(),1)));save()}
 function ensureWindow(){if(!S.plan||S.plan.start!==winStart()||S.plan.days.length!==WIN||S.plan.days.flat().some(x=>MEALS[x.i].off)){syncWindow();save();return true}return false}
 let selDay=TODAY;
 ensureWindow();
@@ -615,10 +623,10 @@ document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');
   save();renderMeals();renderFavs();
   toast(n.split(' ').slice(0,2).join(' ')+'… se už nebude nabízet',()=>{const o=JSON.parse(snap);S.plan=o.plan;S.ban=o.ban;S.fav=o.fav;save();renderMeals();renderFavs()});return}
  save();renderMeals()};
-document.getElementById('bNewWeek').onclick=()=>{const b=document.getElementById('bNewWeek');if(b.dataset.c){delete b.dataset.c;b.textContent='Nový jídelníček';newWeek();renderJidlo();toast('Nový jídelníček od dneška je hotový')}else{b.dataset.c=1;b.textContent='Opravdu přegenerovat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Nový jídelníček'},3000)}};
-function shopList(){const m={};S.plan.days.slice(TODAY).flat().forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
+document.getElementById('bNewWeek').onclick=()=>{const b=document.getElementById('bNewWeek');if(b.dataset.c){delete b.dataset.c;b.textContent='Nový jídelníček';newWeek();renderJidlo();toast('Nový jídelníček od '+fd(addD(shopDate(),1)))}else{b.dataset.c=1;b.textContent='Opravdu přegenerovat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Nový jídelníček'},3000)}};
+function shopList(){const m={},a=idxOf(addD(shopDate(),1));S.plan.days.slice(a,a+7).flat().forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
  return Object.entries(m).sort().map(([k,v])=>{const[n,u]=k.split('|');return[n,u==='ks'?fmt(Math.ceil(v*2)/2,(Math.ceil(v*2)/2)%1?1:0)+' ks':(v>=1000?fmt(v/1000,1)+(u==='g'?' kg':' l'):fmt(Math.ceil(v/10)*10)+' '+u)]})}
-document.getElementById('bShop').onclick=()=>{document.getElementById('shop').innerHTML=shopList().map(([n,q])=>`<li><span>${n}</span><b class="num">${q}</b></li>`).join('');document.getElementById('shSheet').classList.add('on')};
+document.getElementById('bShop').onclick=()=>{const s=shopDate();document.getElementById('shRange').textContent=`${fd(addD(s,1))} – ${fd(addD(s,7))} · nákup ${s===today()?'dnes':fd(s)}`;document.getElementById('shop').innerHTML=shopList().map(([n,q])=>`<li><span>${n}</span><b class="num">${q}</b></li>`).join('');document.getElementById('shSheet').classList.add('on')};
 document.getElementById('shClose').onclick=()=>document.getElementById('shSheet').classList.remove('on');
 const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Zkopírováno'),()=>toast('Kopírování se nepovedlo'));
 document.getElementById('shCopy').onclick=()=>copy(shopList().map(([n,q])=>`${n} – ${q}`).join('\n'));
@@ -736,7 +744,7 @@ document.getElementById('fW').onsubmit=e=>{e.preventDefault();const d=document.g
 document.getElementById('log').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(vm==='w')S.wl=S.wl.filter(x=>x.d!==b.dataset.del);else S.wa=S.wa.filter(x=>x.d!==b.dataset.del);save();renderAll()};
 
 // ---------- profil ----------
-const F={pSex:'sex',pAge:'age',pH:'h',pGoal:'goal',pAct:'act',pTempo:'tempo',pStart:'start',pDay:'dayS',pNight:'nightS',pCook:'cook'};
+const F={pSex:'sex',pAge:'age',pH:'h',pGoal:'goal',pAct:'act',pTempo:'tempo',pStart:'start',pDay:'dayS',pNight:'nightS',pCook:'cook',pShop:'shopDay'};
 const STR=['sex','start','dayS','nightS','cook'];
 function renderProfil(){const c=calc();for(const[id,k]of Object.entries(F))document.getElementById(id).value=S.p[k];
  document.getElementById('res').innerHTML=[['Denní cíl',fmt(c.kcal)+' kcal'],['Bílkoviny',c.prot+' g'],['Výdej celkem','≈ '+fmt(c.tdee)+' kcal'],['Klidový výdej',fmt(c.bmr)+' kcal'],['BMI teď',fmt(c.bmi,1)],['BMI v cíli',fmt(c.bmiG,1)]].map(([l,v])=>`<div><div class="lbl">${l}</div><div class="big num" style="font-size:24px">${v}</div></div>`).join('');
@@ -745,7 +753,7 @@ function renderFavs(){const li=(a,k)=>a.length?a.map(n=>`<li><span>${n}</span><b
  document.getElementById('favList').innerHTML=li(S.fav,'unfav');document.getElementById('banList').innerHTML=li(S.ban,'unban')}
 document.getElementById('favList').onclick=e=>{const b=e.target.closest('[data-unfav]');if(!b)return;S.fav=S.fav.filter(x=>x!==b.dataset.unfav);save();renderFavs();renderMeals()};
 document.getElementById('banList').onclick=e=>{const b=e.target.closest('[data-unban]');if(!b)return;S.ban=S.ban.filter(x=>x!==b.dataset.unban);save();renderFavs()};
-document.getElementById('fP').onchange=()=>{for(const[id,k]of Object.entries(F)){const v=document.getElementById(id).value;S.p[k]=STR.includes(k)?(k==='cook'?v:(v||S.p[k])):parseFloat(v)||S.p[k]}
+document.getElementById('fP').onchange=()=>{for(const[id,k]of Object.entries(F)){const v=document.getElementById(id).value;S.p[k]=k==='shopDay'?+v:STR.includes(k)?(k==='cook'?v:(v||S.p[k])):parseFloat(v)||S.p[k]}
  S.plan.days.forEach(d=>d.forEach((x,j)=>x.s=scaleFor(MEALS[x.i],SLOTS[j][2])));save();renderAll();toast('Přepočítáno')};
 document.getElementById('bExp').onclick=()=>copy(JSON.stringify(S));
 document.getElementById('bImp').onclick=()=>{const t=document.getElementById('impTxt');if(t.style.display==='none'){t.style.display='block';t.focus();return}
