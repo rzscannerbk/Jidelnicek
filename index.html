@@ -347,6 +347,7 @@ textarea.in{min-height:90px;font-size:13px}
 .shop input:checked{background:var(--ink)}.shop input:checked::after{content:'';width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .shop .nm{flex:1}.shop li.ok .nm,.shop li.ok b{color:var(--mut);text-decoration:line-through}
 .shop li.ok{background:none}.shop li.sep{border-bottom:2px solid var(--ink)}
+.shop li.sf{border-bottom:2px solid var(--ink);padding:10px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-weight:700}.shop li.sf span{flex:1}.shop li.sf b{font-size:18px}.shop li.sf small{flex-basis:100%;text-align:right;color:var(--mut);font-size:12px;font-weight:600}
 .shop li.sg{border:0;padding:18px 0 6px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}.shop li.sg i{font-style:normal;color:#fff;padding:2px 8px}.shop li.sg span{padding:2px 0}.shop li.sg small{font-weight:600;color:var(--mut);font-size:12px}
 .shop li.sh{border:0;padding:16px 0 4px;font-weight:800;font-stretch:112%;font-size:16px}
 .tg.pr{color:var(--ink);font-weight:600}.tg.pr i{font-style:normal;font-weight:800;color:#fff;padding:0 5px;font-size:11px}.pK{background:#e10915}.pL{background:#0050aa}.pA{background:#00843d}.pB{background:#c4001a}
@@ -420,8 +421,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.36';
+const VER='1.37';
 const CHANGELOG=[
+ ['1.37','prosinec 2026',['Pod každým obchodem odhad ceny nákupu, u položky kolik balení a za kolik','Nahoře součet všech akčních položek']],
  ['1.36','prosinec 2026',['Nákupní seznam je rozdělený podle obchodů, kde je položka nejlevněji v akci, zbytek je pod Kdekoli','U každého obchodu vidíš, kolik položek zbývá']],
  ['1.35','prosinec 2026',['Nákupní seznam ukazuje u položek v akci nejlevnější obchod (Kaufland, Lidl, Albert, Billa), cenu a platnost','Nahoře souhrn, kolik položek je kde nejlevněji','Ceny z letáků se aktualizují každý čtvrtek večer']],
  ['1.34','prosinec 2026',['Vybraný den je v řadě dnů vždy uprostřed, dny se posouvají kolem něj','Dopředu se dá listovat na týden, dnešek poznáš podle červené čárky']],
@@ -778,7 +780,7 @@ const fq=(v,u)=>u==='ks'?fmt(Math.ceil(v-0.01))+' ks':(v>=1000?fmt(v/1000,1)+(u=
 function shopData(){const a=idxOf(addD(shopDate(),1)),M={},D={};
  for(let k=a;k<a+7;k++)dayUses(k).forEach(({n,u,q,cd})=>{const src=srcOf(cd,n),T=src==='second'?D:M,key=n+'|'+u,o=T[key]||(T[key]={n,u,q:0,fz:0,mb:0,lt:0});
   o.q+=q;if(src==='freeze')o.fz+=q;if(src==='mbuy')o.mb+=q;if(src==='late')o.lt+=q});
- const out=T=>Object.values(T).sort((a,b)=>a.n.localeCompare(b.n,'cs')).map(o=>({n:o.n,q:fq(o.q,o.u),fz:o.fz?fq(o.fz,o.u):'',tag:o.mb?'kup mražené':o.lt?'rychle se kazí, spotřebuj v první půlce týdne':''}));
+ const out=T=>Object.values(T).sort((a,b)=>a.n.localeCompare(b.n,'cs')).map(o=>({n:o.n,q:fq(o.q,o.u),q0:o.u==='ks'?Math.ceil(o.q-0.01):o.q,u:o.u,fz:o.fz?fq(o.fz,o.u):'',tag:o.mb?'kup mražené':o.lt?'rychle se kazí, spotřebuj v první půlce týdne':''}));
  return{main:out(M),second:out(D)}}
 function shopList(){const d=shopData();return[...d.main,...d.second].map(o=>[o.n,o.q])}
 // zaškrtávání nákupu: ukládá se k nákupnímu dni, s novým týdnem se vynuluje
@@ -790,23 +792,37 @@ let CENY=null;try{CENY=JSON.parse(localStorage.getItem('hubnuti.ceny')||'null')}
 const loadCeny=()=>fetch('ceny.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){CENY=j;try{localStorage.setItem('hubnuti.ceny',JSON.stringify(j))}catch(e){}if(document.getElementById('shSheet').classList.contains('on'))renderShop()}}).catch(()=>{});
 const SHOPC={Kaufland:'pK',Lidl:'pL',Albert:'pA',Billa:'pB'};
 const cenaOf=n=>{const c=CENY&&CENY.p&&CENY.p[n];if(!c||!c.s)return null;if(c.do&&c.do<shopDate())return null;return c};
-const cenaTag=n=>{const c=cenaOf(n);if(!c)return'';const d=c.do?pd(c.do):null;return`<small class="tg pr">${c.c}${c.m?' / '+c.m:''}${d?` · do ${d.getDate()}. ${d.getMonth()+1}.`:''}</small>${c.n?`<small class="tg">${c.n}</small>`:''}`};
+// odhad ceny nákupu: balení se kupují celá; zboží s cenou za 1 kg / 100 g (volné, pultové) podle potřebné hmotnosti
+const PW={paprika:150,jablka:180,'banány':180,cibule:100,citron:100,mrkev:80,'rajčata':100,'okurka salátová':400,'avokádo':200,'ledový salát':500,'římský salát':300,cuketa:300,'kyselá okurka':60,vejce:60};
+const num=t=>parseFloat(String(t).replace(/\s/g,'').replace(',','.'));
+function cenaNak(o){const c=cenaOf(o.n);if(!c)return null;const P=num(c.c);if(!(P>0))return null;
+ const m=String(c.m||'').match(/([\d.,]+)\s*(kg|g|ml|l|ks)\b/i);let need=o.q0,nu=o.u;
+ if(!m)return{k:1,c:P};let ps=num(m[1]),pu=m[2].toLowerCase();if(pu==='kg'){ps*=1000;pu='g'}if(pu==='l'){ps*=1000;pu='ml'}
+ if(nu==='ks'&&pu!=='ks'){need=need*(PW[o.n]||150);nu='g'}if(nu==='ml'&&pu==='g')nu='g';if(nu==='g'&&pu==='ml')pu='g';
+ if(nu!==pu||!(ps>0))return{k:1,c:P};
+ if(c.m==='1 kg'||c.m==='100 g')return{w:1,c:Math.round(P*need/ps*10)/10};
+ const k=Math.max(1,Math.ceil(need/ps-0.05));return{k,c:Math.round(P*k*10)/10}}
+const kc=v=>fmt(v,v%1?2:0)+' Kč';
+const cenaTag=(n,o)=>{const c=cenaOf(n);if(!c)return'';const z=o&&cenaNak(o);const d=c.do?pd(c.do):null;return`<small class="tg pr">${c.c}${c.m?' / '+c.m:''}${d?` · do ${d.getDate()}. ${d.getMonth()+1}.`:''}</small>${z?`<small class="tg pr">→ ${z.w?'≈ ':z.k>1?z.k+' bal. = ':''}${kc(z.c)}</small>`:''}${c.n?`<small class="tg">${c.n}</small>`:''}`};
 function renderShop(){const s=shopDate(),ch=shopChk().n,d=shopData();
  document.getElementById('shRange').textContent=`${fd(addD(s,1))} – ${fd(addD(s,7))} · nákup ${s===today()?'dnes':fd(s)}`;
- const li=(o,last)=>`<li class="${o.ok?'ok':''} ${last?'sep':''}"><label><input type="checkbox" data-n="${o.key}" ${o.ok?'checked':''}><span class="nm">${o.n}${o.fz?`<small class="tg fz">${SNOW}z toho ${o.fz} do mrazáku</small>`:''}${o.tag?`<small class="tg">${o.tag}</small>`:''}${cenaTag(o.n)}</span><b class="num">${o.q}</b></label></li>`;
+ const li=(o,last)=>`<li class="${o.ok?'ok':''} ${last?'sep':''}"><label><input type="checkbox" data-n="${o.key}" ${o.ok?'checked':''}><span class="nm">${o.n}${o.fz?`<small class="tg fz">${SNOW}z toho ${o.fz} do mrazáku</small>`:''}${o.tag?`<small class="tg">${o.tag}</small>`:''}${cenaTag(o.n,o)}</span><b class="num">${o.q}</b></label></li>`;
  // skupiny podle obchodu s nejnižší akční cenou (nejvíc položek nahoře), zbytek „Kdekoli“; zaškrtnuté na konec skupiny
+ let SUM=0;
  const sec=(arr,p)=>{const L=arr.map(o=>({...o,key:p+o.n,ok:ch.includes(p+o.n),st:(cenaOf(o.n)||{}).s||''}));
   const G={};L.forEach(o=>(G[o.st]=G[o.st]||[]).push(o));const keys=Object.keys(G).filter(k=>k).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b));if(G[''])keys.push('');
   const grp=keys.length>1||keys[0]!=='';
   const html=keys.map(k=>{const g=G[k],op=g.filter(o=>!o.ok),dn=g.filter(o=>o.ok),left=op.length;
    const hd=grp?`<li class="sg">${k?`<i class="${SHOPC[k]||''}">${k}</i>`:'<span>Kdekoli</span>'}<small>${left?left+' '+(left===1?'položka':left<5?'položky':'položek'):'hotovo ✓'}</small></li>`:'';
-   return hd+op.map((o,i)=>li(o,dn.length&&i===op.length-1)).join('')+dn.map(o=>li(o)).join('')}).join('');
+   let ft='';if(k){const tot=g.reduce((a,o)=>a+((cenaNak(o)||{}).c||0),0),rest=op.reduce((a,o)=>a+((cenaNak(o)||{}).c||0),0);
+    ft=`<li class="sf"><span>Nákup ${k==='Lidl'||k==='Albert'?'v '+(k==='Lidl'?'Lidlu':'Albertu'):k==='Kaufland'?'v Kauflandu':'v Bille'}</span><b class="num">≈ ${kc(Math.round(tot))}</b>${dn.length&&rest?`<small>zbývá ≈ ${kc(Math.round(rest))}</small>`:''}</li>`;SUM+=tot}
+   return hd+op.map((o,i)=>li(o,dn.length&&i===op.length-1)).join('')+dn.map(o=>li(o)).join('')+ft}).join('');
   return{html,n:L.length,ok:L.filter(o=>o.ok).length}};
  const A=sec(d.main,''),B=sec(d.second,'2|'),two=d.second.length>0,anyFz=d.main.some(o=>o.fz);
  document.getElementById('shop').innerHTML=(two?`<li class="sh">Hlavní nákup · ${fd(s)}</li>`:'')+A.html+(two?`<li class="sh">Doplnit ${fd(nextWd(s,+S.p.shop2))} · čerstvé</li>`+B.html:'');
  const all=A.n+B.n,ok=A.ok+B.ok;
  const cnt={};[...d.main,...d.second].forEach(o=>{const c=cenaOf(o.n);if(c)cnt[c.s]=(cnt[c.s]||0)+1});const cs=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
- document.getElementById('shCount').innerHTML=(ok?`V košíku ${ok} z ${all}`:`${all} položek`)+(cs.length?`<br><span class="shsum">Nejlevněji v akci: ${cs.map(([k,v])=>`<b>${k}</b> ${v}×`).join(' · ')}</span>`:CENY?'<br><span class="shsum">Z tvého seznamu teď nic není v akci.</span>':'')+(anyFz?`<br><span class="tg fz">${SNOW}část zamraz hned po nákupu, den předem ti aplikace připomene rozmražení</span>`:'');
+ document.getElementById('shCount').innerHTML=(ok?`V košíku ${ok} z ${all}`:`${all} položek`)+(cs.length?`<br><span class="shsum">Nejlevněji v akci: ${cs.map(([k,v])=>`<b>${k}</b> ${v}×`).join(' · ')}<br>Akční položky celkem <b>≈ ${kc(Math.round(SUM))}</b> (bez položek Kdekoli)</span>`:CENY?'<br><span class="shsum">Z tvého seznamu teď nic není v akci.</span>':'')+(anyFz?`<br><span class="tg fz">${SNOW}část zamraz hned po nákupu, den předem ti aplikace připomene rozmražení</span>`:'');
  document.getElementById('shReset').style.display=ok?'':'none'}
 function openShop(){loadCeny();renderShop();document.getElementById('shSheet').classList.add('on')}
 document.getElementById('shop').onchange=e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n)return;const c=shopChk();c.n=e.target.checked?[...c.n,n]:c.n.filter(x=>x!==n);save();setTimeout(renderShop,180)};
