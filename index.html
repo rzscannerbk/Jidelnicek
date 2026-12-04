@@ -327,6 +327,12 @@ textarea.in{min-height:90px;font-size:13px}
 .login.on{display:flex}
 .login h1{font-size:40px;border-bottom:4px solid var(--ink);padding-bottom:12px}
 body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
+.wban{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);max-width:620px;margin:0 auto;z-index:25;background:#111;color:#fff;padding:14px 14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(calc(-100% - 40px));transition:transform .3s ease;touch-action:none}
+.wban.on{transform:none}.wban.drag{transition:none}
+.wgrip{position:absolute;left:50%;bottom:6px;width:36px;height:4px;margin-left:-18px;background:#555;border-radius:2px}
+.dock.behind{border-top:3px solid var(--red);background:light-dark(#fff4f5,#2a0d12)}
+.dock.behind .wl{color:var(--red);font-weight:700}
+.dock.behind .wbtn .btn.r{box-shadow:0 0 0 4px light-dark(#ffd3da,#5a1a24)}
 .toast button{border:0;background:none;color:var(--red);font-weight:700;margin-left:12px;min-height:32px}
 </style>
 <div class="login" id="login">
@@ -337,13 +343,20 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
     <p class="note" id="loginErr"></p>
   </div>
 </div>
+<div class="wban" id="wban" role="alert">
+  <div style="display:flex;gap:12px;align-items:flex-start"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round"><path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z"/></svg>
+  <div><div class="big" style="font-size:18px;line-height:1.1">Napij se</div><div id="wbanTxt" style="font-size:13px;color:#ccc;margin-top:3px"></div></div></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn r" id="wbanAdd" style="flex:1;min-height:40px;border:0">+ 0,25 l</button><button class="btn" id="wbanLater" style="flex:1;min-height:40px;background:none;color:#fff;border-color:#fff">Za 30 min</button></div>
+  <div class="wgrip" aria-hidden="true"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.18';
+const VER='1.19';
 const CHANGELOG=[
+ ['1.19','prosinec 2026',['Když jsi pozadu s pitím, lišta vody zčervená a ukáže o kolik','Banner „Napij se“, když dlouho nepiješ; zavřeš ho přejetím nahoru']],
  ['1.18','prosinec 2026',['Mezi dny se dá přejíždět prstem i na spodní liště s dny a pitným režimem']],
  ['1.17','prosinec 2026',['Dnešek je v řadě dnů vždy uprostřed (3 dny zpět, 3 dopředu)','Nákupní den v Profilu (výchozí pátek): nákupní seznam je vždy na 7 dní po něm, třeba so–pá','Nový jídelníček mění jen dny, na které ještě nemáš nakoupeno','Krevety vyřazeny z jídelníčku','Tlačítka pod jídly už nezalézají pod spodní lištu']],
  ['1.16','prosinec 2026',['Aktuální jídlo má podbarvenou kartu a časovou osu, za jak dlouho jíst','Ťuknutím na Jídlo se posuneš rovnou na aktuální jídlo','Mezi dny a ikonami už nic neprosvítá']],
@@ -574,13 +587,31 @@ function renderDays(){const t=today();
   return`<button data-d="${d}" class="${d===selDay?'on':''} ${ds(x)===t?'today':''}">${n}<small>${x.getDate()}.${x.getMonth()+1}.</small><b class="s${shiftOf(d)}" style="${shiftOf(d)==='V'?'visibility:hidden':''}">${shiftOf(d)}</b></button>`}).join('')}
 // pitný režim
 const wTarget=()=>Math.round(curW()*32/250)*250;
+// kolik by mělo být vypito teď: rovnoměrně od prvního jídla do hodiny po posledním (podle rozpisu dneška)
+const L=ml=>fmt(ml/1000,ml%100?2:1);
+function wBehind(){const k=today(),ml=S.water[k]||0,tg=wTarget(),rows=dayRows(TODAY),ms=rows.map(r=>r.m),a=Math.min(...ms),z=Math.max(...ms)+60;
+ const n=new Date(),now=n.getHours()*60+n.getMinutes(),exp=Math.round(tg*Math.max(0,Math.min(1,(now-a)/(z-a)))/50)*50;return{ml,exp,behind:exp-ml}}
 function renderWater(){const k=dateOf(selDay),ml=S.water[k]||0,tg=wTarget(),f=Math.round(ml/250),n=Math.max(tg/250,f);
+ const wb=k===today()?wBehind():null,late=wb&&wb.behind>=250;document.querySelector('.dock').classList.toggle('behind',!!late);
  const el=document.getElementById('water');el.style.setProperty('--n',n);
- el.innerHTML=`<div class="wtop"><div style="line-height:1.15"><div class="lbl" style="font-size:11px">Pitný režim</div><b class="num" style="font-size:17px">${fmt(ml/1000,ml%1000?2:1)} / ${fmt(tg/1000,1)} l</b></div><div class="wbtn"><button class="btn r" data-add="250">+ 0,25 l</button><button class="btn" data-add="500">+ 0,5 l</button></div></div>
+ el.innerHTML=`<div class="wtop"><div style="line-height:1.15"><div class="lbl wl" style="font-size:11px">${late?'Pozadu o '+L(wb.behind)+' l':'Pitný režim'}</div><b class="num" style="font-size:17px">${fmt(ml/1000,ml%1000?2:1)} / ${fmt(tg/1000,1)} l</b></div><div class="wbtn"><button class="btn r" data-add="250">+ 0,25 l</button><button class="btn" data-add="500">+ 0,5 l</button></div></div>
  <div class="glasses">${Array.from({length:n},(_,i)=>`<button data-g="${i}" class="${i<f?'f':''}" aria-label="Sklenice ${i+1}"></button>`).join('')}</div>`}
 document.getElementById('water').onclick=e=>{if(Date.now()-(window.__sw||0)<400)return;const b=e.target.closest('button');if(!b)return;const k=dateOf(selDay);let ml=S.water[k]||0;
  if(b.dataset.add)ml+=+b.dataset.add;else if(b.dataset.g!=null){const i=+b.dataset.g;ml=Math.round(ml/250)===i+1?i*250:(i+1)*250}
- if(ml)S.water[k]=ml;else delete S.water[k];save();renderWater()};
+ if(ml>(S.water[k]||0)&&k===today())S.wlast=Date.now();if(ml)S.water[k]=ml;else delete S.water[k];save();renderWater();checkWban()};
+// banner „Napij se“: pozadu aspoň 0,5 l a 90 min bez pití; zavírá se přejetím nahoru (odloží o 60 min)
+const SNZ='hubnuti.wsnz',wban=document.getElementById('wban');
+const snz=()=>{try{return+localStorage.getItem(SNZ)||0}catch(e){return 0}},setSnz=m=>{try{localStorage.setItem(SNZ,Date.now()+m*60000)}catch(e){}};
+function checkWban(){const wb=wBehind(),last=S.wlast&&ds(new Date(S.wlast))===today()?S.wlast:0,idle=Date.now()-(last||0)>=90*60000;
+ const show=wb.behind>=500&&idle&&Date.now()>snz()&&!document.getElementById('login').classList.contains('on');
+ if(show){const t=last?new Date(last):null;document.getElementById('wbanTxt').textContent=(t?`Od ${t.getHours()}:${pad(t.getMinutes())} nic. `:'Dnes jsi ještě nepil. ')+`Do teď máš mít ${L(wb.exp)} l, máš ${L(wb.ml)} l.`}
+ wban.classList.toggle('on',show);wban.style.transform=''}
+document.getElementById('wbanAdd').onclick=()=>{const k=today();S.water[k]=(S.water[k]||0)+250;S.wlast=Date.now();save();wban.classList.remove('on');renderWater();toast('+ 0,25 l')};
+document.getElementById('wbanLater').onclick=()=>{setSnz(30);wban.classList.remove('on')};
+{let y0=null,dy=0;wban.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;y0=e.touches[0].clientY;dy=0;wban.classList.add('drag')},{passive:true});
+ wban.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.min(0,e.touches[0].clientY-y0);wban.style.transform=`translateY(${dy}px)`},{passive:true});
+ wban.addEventListener('touchend',()=>{if(y0==null)return;y0=null;wban.classList.remove('drag');if(dy<-40){setSnz(60);wban.classList.remove('on')}wban.style.transform=''})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderWater();checkWban()}});
 const openPrep=new Set();
 function prepHtml(n,j){const p=PREP[n];if(!p)return'';const o=openPrep.has(selDay+'-'+j);
  return`<button class="pt" data-prep="${j}" aria-expanded="${o}">Příprava · ${p[0]} min <span>${o?'▴':'▾'}</span></button>${o?`<ol class="prep">${p.slice(1).map(s=>`<li>${s}</li>`).join('')}</ol>`:''}`}
@@ -779,7 +810,8 @@ const TT={jidlo:'Hubnu do plavek',kal:'Kalendář služeb',cvik:'Cvičení',vaha
 function tab(v){S.tab=v;saveLocal();document.body.classList.toggle('vj',v==='jidlo');if(v==='kal')renderCal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){if(ensureWindow()||selDay!==TODAY){selDay=TODAY;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
 function scrollCur(){const c=document.querySelector('#meals .meal.cur');if(c)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'start'}),60)}
-setInterval(()=>{if(ensureWindow()){selDay=TODAY;renderJidlo()}else if(S.tab==='jidlo'&&dateOf(selDay)===today())renderMeals()},60000);
+setInterval(()=>{if(ensureWindow()){selDay=TODAY;renderJidlo()}else if(S.tab==='jidlo'&&dateOf(selDay)===today()){renderMeals();renderWater()}checkWban()},60000);
+setTimeout(checkWban,1500);
 function renderTop(){const start=sortedW()[0]?.w??S.p.w,now=curW(),g=S.p.goal,tot=Math.max(.1,start-g),lost=start-now;
  document.getElementById('tW').textContent=fmt(now,1)+' kg';document.getElementById('tGoal').textContent='cíl '+fmt(g,1)+' kg';
  document.getElementById('tBar').style.width=Math.max(0,Math.min(100,lost/tot*100))+'%';
