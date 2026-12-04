@@ -74,7 +74,7 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
 .big{font-stretch:112%;font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1}
 .meter{height:6px;background:var(--soft);margin-top:6px}.meter i{display:block;height:100%;background:var(--ink)}
-.meal{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.meal{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:16px 0;border-top:1px solid var(--line)}
 .meal .k{font-stretch:112%;font-weight:800;font-size:22px;line-height:1}
 .meal .k small{display:block;font:400 12px Archivo,sans-serif;color:var(--mut);margin-top:4px}
 .meal h3{font-size:17px;font-stretch:100%;font-weight:700;margin:2px 0 4px}
@@ -82,7 +82,7 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .meal ul{margin:6px 0 8px;padding:0;list-style:none;font-size:14px;color:var(--mut)}
 .meal li{display:inline}.meal li+li::before{content:" · "}
 .meal.done h3{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
-.meal{cursor:pointer}
+.meal{cursor:pointer;scroll-margin-top:12px}
 .pt{border:0;background:none;padding:6px 0 10px;min-height:36px;font-weight:700;font-size:14px;color:var(--ink);display:flex;gap:6px;align-items:center}
 .pt span{color:var(--red)}
 .prep{margin:0 0 12px;padding:0 0 0 22px;font-size:15px;line-height:1.5}
@@ -114,7 +114,7 @@ body.vj .water{display:block}body.vj main{padding-bottom:calc(150px + env(safe-a
 .box{margin:6px 0 8px;padding:8px 10px;border-left:3px solid var(--red);background:var(--soft);font-size:13px}
 .fav{display:inline-flex;align-items:center;gap:6px}.fav svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .btn.ic{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}.btn.ic svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.meal .row{gap:6px;flex-wrap:nowrap}.meal .btn.s{padding:6px 10px}.meal .btn.ic{width:40px;flex:none;padding:0}.btn.r svg{fill:#fff;stroke:#fff}
+.meal .row{gap:6px;flex-wrap:nowrap}.meal .btn.s{padding:6px 9px;font-size:13px;white-space:nowrap;flex:none}.meal .btn.ic{width:38px;flex:none;padding:0}.btn.r svg{fill:#fff;stroke:#fff}
 </style>
 <main>
 <section class="view on" id="v-jidlo">
@@ -330,8 +330,9 @@ textarea.in{min-height:90px;font-size:13px}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.12';
+const VER='1.13';
 const CHANGELOG=[
+ ['1.13','prosinec 2026',['Po ťuknutí na Snědeno se stránka posune na další jídlo','Tlačítko Snědeno se pak změní na krátké Zrušit','Tlačítka u jídla se vejdou do jednoho řádku i na užším displeji']],
  ['1.12','prosinec 2026',['Nová záložka Kalendář: měsíční přehled, ťuknutím vybereš dny a přiřadíš jim denní, noční nebo volno','Přepínač služby zmizel z jídelníčku','Pitný režim je nízká lišta nad ikonami (jen v Jídle)','Nadpis těsně pod systémovým časem']],
  ['1.11','prosinec 2026',['Přejetím prstem doleva a doprava se přepínají dny','Ťuknutím na Jídlo se vrátíš na dnešní den','Nadpis je posunutý těsně pod systémovou lištu']],
  ['1.10','prosinec 2026',['Přihlášení přes Google, data se ukládají do účtu a fungují i offline','Jídla podle služby: denní, noční nebo volno a časy se přizpůsobí','Vaření na 2 dny: druhá porce do krabičky na další den (Profil)','Oblíbená jídla se nabízí častěji, „Nechci“ vůbec','Obvod pasu v záložce Váha','Pitný režim s denním cílem','Přehled změn (toto okno)']],
@@ -550,7 +551,7 @@ function renderMeals(){const day=S.plan.days[selDay],c=calc();let K=0,B=0,KE=0,B
    ${box?`<div class="box">Uvařeno ${DV[selDay-1]} · jen ohřát, asi 3 minuty.</div>`:`<ul>${m.i.map(([n,q,u])=>`<li>${n}${u?' '+qty(q,u,x.s*(two?2:1)):''}</li>`).join('')}</ul>`}
    ${two?`<div class="box">Druhou porci hned po uvaření do krabičky a do lednice. Sníš ji ${DV[selDay+1]}.</div>`:''}
    ${box?'':prepHtml(m.n,j)}
-   <div class="row"><button class="btn s" data-eat="${j}">${x.e?'Zrušit snědeno':'Snědeno'}</button><button class="btn s" data-swap="${j}">Vyměnit</button><button class="btn s ic ${f?'r':''}" data-fav="${j}" aria-label="${f?'Odebrat z oblíbených':'Přidat do oblíbených'}">${HEART}</button><button class="btn s ic" data-ban="${j}" aria-label="Nechci, už nenabízet">${BAN}</button></div></div></div>`}).join('');
+   <div class="row"><button class="btn s" data-eat="${j}">${x.e?'Zrušit':'Snědeno'}</button><button class="btn s" data-swap="${j}">Vyměnit</button><button class="btn s ic ${f?'r':''}" data-fav="${j}" aria-label="${f?'Odebrat z oblíbených':'Přidat do oblíbených'}">${HEART}</button><button class="btn s ic" data-ban="${j}" aria-label="Nechci, už nenabízet">${BAN}</button></div></div></div>`}).join('');
  document.getElementById('dK').textContent=fmt(KE);document.getElementById('dB').textContent=fmt(BE)+' g';
  document.getElementById('dKt').textContent=`plán ${fmt(K)} z cíle ${fmt(c.kcal)} kcal`;document.getElementById('dBt').textContent=`plán ${B} z cíle ${c.prot} g`;
  document.getElementById('dKm').style.width=Math.min(100,KE/c.kcal*100)+'%';document.getElementById('dBm').style.width=Math.min(100,BE/c.prot*100)+'%'}
@@ -569,7 +570,9 @@ function swapAt(d,j){const days=S.plan.days,x=days[d][j],used={};days.flat().for
  days[d][j]={i,s,e:false,c:x.c};if(pair&&pair.i===x.i){pair.i=i;pair.s=s;pair.e=false}}
 document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');const day=S.plan.days[selDay];
  if(!b||b.dataset.prep){const card=e.target.closest('.meal');if(!card)return;const k=selDay+'-'+card.dataset.j;openPrep.has(k)?openPrep.delete(k):openPrep.add(k);renderMeals();return}
- if(b.dataset.eat){const x=day[+b.dataset.eat];x.e=!x.e}
+ if(b.dataset.eat){const j=+b.dataset.eat,x=day[j];x.e=!x.e;save();renderMeals();
+  if(x.e){const cards=[...document.querySelectorAll('#meals .meal')],i=cards.findIndex(c=>+c.dataset.j===j),nx=cards.slice(i+1).find(c=>!c.classList.contains('done'));if(nx)setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'start'}),120)}
+  return}
  if(b.dataset.swap)swapAt(selDay,+b.dataset.swap);
  if(b.dataset.fav){const n=MEALS[day[+b.dataset.fav].i].n;S.fav=S.fav.includes(n)?S.fav.filter(x=>x!==n):[...S.fav,n];renderFavs()}
  if(b.dataset.ban){const j=+b.dataset.ban,n=MEALS[day[j].i].n,snap=JSON.stringify({plan:S.plan,ban:S.ban,fav:S.fav});
