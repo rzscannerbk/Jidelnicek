@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hubnutí">
+<meta name="theme-color" content="#ffffff">
+<title>Hubnutí plán</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE: věcný osobní trenér, krátké pokyny
+   IDEA: jízdní řád — den rozepsaný jako spoje, časy a čísla visí vlevo
+   PICTURE: dnešní den jídel/tréninku je hlavní obrazovka
+   COLOUR and TYPE: bílá, černá, signální červená; Archivo široké 800 + Archivo
+   LAYOUT: jeden sloupec max 640px, spodní lišta až u okraje displeje */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#262626);--soft:light-dark(#f4f4f2,#181818);--red:light-dark(#e4002b,#ff3b52);--ok:light-dark(#111,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:640px;margin:0 auto;padding:18px 18px 10px;border-bottom:4px solid var(--ink)}
+.top-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.top h1{font-size:30px}
+.top small{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--soft);margin-top:10px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .4s}
+.bar-l{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+</style>
+<header class="top">
+  <div class="top-row">
+    <h1 id="tTitle">Jídelníček</h1>
+    <div style="text-align:right"><div class="num" style="font-weight:800;font-size:20px" id="tW">88 kg</div><small id="tGoal">cíl 75 kg</small></div>
+  </div>
+  <div class="bar"><i id="tBar" style="width:0"></i></div>
+  <div class="bar-l"><span id="tLost">shozeno 0 kg</span><span id="tLeft">zbývá 13 kg</span></div>
+</header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+.sec{padding:18px 0;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.lbl{font-size:13px;color:var(--mut)}
+.btn{min-height:44px;padding:10px 16px;border:2px solid var(--ink);background:var(--bg);font-weight:700;border-radius:0}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn.r{background:var(--red);border-color:var(--red);color:#fff}
+.btn.s{min-height:36px;padding:6px 12px;font-size:14px;border-width:1.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0 4px}
+.days button{min-height:52px;border:0;background:var(--soft);font-weight:700;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.days button small{font-weight:400;font-size:11px;color:var(--mut)}
+.days button.on{background:var(--ink);color:var(--bg)}.days button.on small{color:inherit;opacity:.7}
+.days button.today{box-shadow:inset 0 -4px 0 var(--red)}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.big{font-stretch:112%;font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1}
+.meter{height:6px;background:var(--soft);margin-top:6px}.meter i{display:block;height:100%;background:var(--ink)}
+.meal{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.meal .k{font-stretch:112%;font-weight:800;font-size:22px;line-height:1}
+.meal .k small{display:block;font:400 12px Archivo,sans-serif;color:var(--mut);margin-top:4px}
+.meal h3{font-size:17px;font-stretch:100%;font-weight:700;margin:2px 0 4px}
+.meal .slot{font-size:12px;color:var(--red);font-weight:700}
+.meal ul{margin:6px 0 8px;padding:0;list-style:none;font-size:14px;color:var(--mut)}
+.meal li{display:inline}.meal li+li::before{content:" · "}
+.meal.done h3{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.chk{display:inline-flex;align-items:center;gap:6px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<main>
+<section class="view on" id="v-jidlo">
+  <div class="days" id="days"></div>
+  <div class="sec" style="padding-top:8px">
+    <div class="tot">
+      <div><div class="lbl">Energie</div><div class="big num" id="dK">0</div><div class="lbl num" id="dKt">z 2 000 kcal</div><div class="meter"><i id="dKm"></i></div></div>
+      <div><div class="lbl">Bílkoviny</div><div class="big num" id="dB">0</div><div class="lbl num" id="dBt">z 160 g</div><div class="meter"><i id="dBm"></i></div></div>
+    </div>
+  </div>
+  <div id="meals"></div>
+  <div class="sec row">
+    <button class="btn p" id="bShop">Nákupní seznam</button>
+    <button class="btn" id="bNewWeek">Nový týden</button>
+  </div>
+  <p class="note">Hodnoty kalorií a bílkovin jsou orientační (průměrné nutriční tabulky). Porce se automaticky přepočítávají na tvůj denní cíl. Časy jsou orientační: zhruba každé 3 hodiny, večeře ideálně 2–3 hodiny před spaním. Na směnu si v profilu posuň čas snídaně.</p>
+</section>
+
+<style>
+.plan{list-style:none;margin:12px 0 0;padding:0}
+.plan li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.plan .d{font-stretch:112%;font-weight:800;font-size:20px}
+.plan li.today .d{color:var(--red)}
+.plan .what{font-weight:700}.plan .what small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.ex{list-style:none;margin:0;padding:0}
+.ex li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ex .q{font-stretch:112%;font-weight:800;font-size:18px;white-space:nowrap}
+.ex b{display:block}.ex span{font-size:14px;color:var(--mut)}
+.lvl{display:flex;gap:4px;margin-top:8px}.lvl button{flex:1;min-height:44px;border:0;background:var(--soft);font-weight:700;font-size:14px}
+.lvl button.on{background:var(--ink);color:var(--bg)}
+</style>
+<section class="view" id="v-cvik">
+  <div class="sec">
+    <div class="lbl">Dnes</div>
+    <h2 id="cToday" style="font-size:28px;margin-top:4px">Trénink A</h2>
+    <p id="cTodaySub" style="margin:6px 0 12px;color:var(--mut)"></p>
+    <div class="row"><button class="btn r" id="bStart">Začít trénink</button><select class="btn s" id="cPick" aria-label="Vybrat trénink"><option value="A">Trénink A</option><option value="B">Trénink B</option><option value="C">Trénink C (kruh)</option></select></div>
+  </div>
+  <div class="sec">
+    <div class="lbl">Úroveň</div>
+    <div class="lvl" id="lvl"></div>
+    <p class="note" id="lvlNote"></p>
+  </div>
+  <div class="sec"><h3 style="font-size:20px">Týdenní plán</h3><ul class="plan" id="plan"></ul></div>
+  <div class="sec"><h3 style="font-size:20px" id="exTitle">Cviky</h3><ul class="ex" id="exList"></ul></div>
+  <p class="note">Před tréninkem 3–5 minut rozcvičky (krouživé pohyby, pochod na místě). Při bolesti kloubů cvik vynech nebo zvol lehčí úroveň.</p>
+</section>
+
+<style>
+.fig{position:relative;min-height:240px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.in{min-height:44px;padding:8px 10px;border:2px solid var(--line);background:var(--bg);font-size:16px;border-radius:0;width:100%}
+.in:focus{border-color:var(--ink);outline:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.stats .big{font-size:26px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.x{border:0;background:none;color:var(--mut);min-width:44px;min-height:44px;font-size:20px}
+</style>
+<section class="view" id="v-vaha">
+  <div class="sec">
+    <div class="stats">
+      <div><div class="lbl">Teď</div><div class="big num" id="sNow">–</div></div>
+      <div><div class="lbl">Tempo / týden</div><div class="big num" id="sRate">–</div></div>
+      <div><div class="lbl">Cíl kolem</div><div class="big num" id="sEta" style="font-size:20px">–</div></div>
+    </div>
+    <div class="fig"><svg id="chart" role="img" aria-label="Vývoj váhy"></svg></div>
+  </div>
+  <div class="sec">
+    <div class="lbl">Nový záznam (ideálně ráno nalačno)</div>
+    <form class="add" id="fW"><input class="in" type="date" id="wD" aria-label="Datum"><input class="in" type="number" step="0.1" inputmode="decimal" id="wV" placeholder="kg" aria-label="Váha v kg"><button class="btn p">Uložit</button></form>
+  </div>
+  <div class="sec"><ul class="log" id="log"></ul></div>
+</section>
+
+<style>
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:block;font-size:13px;color:var(--mut)}
+.form .w{grid-column:1/-1}
+.res{background:var(--ink);color:var(--bg);padding:18px;margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res .lbl{color:inherit;opacity:.7}
+textarea.in{min-height:90px;font-size:13px}
+</style>
+<section class="view" id="v-profil">
+  <div class="sec">
+    <div class="res" id="res"></div>
+  </div>
+  <div class="sec">
+    <form class="form" id="fP">
+      <label>Pohlaví<select class="in" id="pSex"><option value="m">muž</option><option value="f">žena</option></select></label>
+      <label>Věk<input class="in" type="number" id="pAge" inputmode="numeric"></label>
+      <label>Výška (cm)<input class="in" type="number" id="pH" inputmode="numeric"></label>
+      <label>Cílová váha (kg)<input class="in" type="number" step="0.5" id="pGoal" inputmode="decimal"></label>
+      <label class="w">Snídaně v (ostatní časy se posunou s ní)<input class="in" type="time" id="pStart" step="900"></label>
+      <label class="w">Aktivita mimo cvičení<select class="in" id="pAct">
+        <option value="1.35">sedavá (kancelář, auto)</option>
+        <option value="1.5">lehká (služba částečně v chůzi)</option>
+        <option value="1.65">střední (hodně chůze, fyzická práce)</option>
+        <option value="1.8">vysoká (těžká fyzická práce)</option></select></label>
+      <label class="w">Tempo hubnutí<select class="in" id="pTempo">
+        <option value="0.25">pomalé – 0,25 kg/týden</option>
+        <option value="0.5">doporučené – 0,5 kg/týden</option>
+        <option value="0.75">rychlejší – 0,75 kg/týden</option></select></label>
+    </form>
+    <p class="note">Výpočet: Mifflin-St Jeor × aktivita − deficit (7 700 kcal ≈ 1 kg tuku). Bílkoviny 1,8 g na kg aktuální váhy. Pokud váha 3 týdny stojí, uber 100–150 kcal.</p>
+  </div>
+  <div class="sec">
+    <h3 style="font-size:20px">Záloha dat</h3>
+    <p class="note" style="margin-top:4px">Data jsou jen v tomto telefonu. Zálohu zkopíruj a ulož si ji třeba do poznámek.</p>
+    <div class="row" style="margin-top:8px"><button class="btn s" id="bExp">Zkopírovat zálohu</button><button class="btn s" id="bImp">Obnovit ze zálohy</button><button class="btn s" id="bReset">Smazat vše</button></div>
+    <textarea class="in" id="impTxt" placeholder="Sem vlož zálohu a znovu ťukni na Obnovit" style="display:none;margin-top:10px"></textarea>
+  </div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);padding:4px env(safe-area-inset-right) max(4px,calc(env(safe-area-inset-bottom) - 16px)) env(safe-area-inset-left);z-index:5}
+.tabs button{border:0;background:none;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--red)}
+</style>
+<nav class="tabs" id="tabs">
+  <button data-v="jidlo" class="on"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Jídlo</button>
+  <button data-v="cvik"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Cvičení</button>
+  <button data-v="vaha"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg>Váha</button>
+  <button data-v="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+</nav>
+
+<style>
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom))}
+.sheet.on{display:flex}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--ink);padding-bottom:10px;max-width:640px;width:100%;margin:0 auto}
+.sheet .bd{flex:1;overflow:auto;max-width:640px;width:100%;margin:0 auto}
+.shop{list-style:none;padding:0;margin:0}
+.shop li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pl{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.pl .cnt{font-stretch:125%;font-weight:800;font-size:clamp(80px,30vw,150px);line-height:.9;font-variant-numeric:tabular-nums}
+.pl .cnt.rest{color:var(--mut)}
+.pl h2{font-size:clamp(28px,8vw,40px)}
+.pl p{margin:0;color:var(--mut);max-width:34ch}
+.pl .tag{font-weight:700;color:var(--red)}
+.pbar{height:6px;background:var(--soft);width:100%;max-width:640px;margin:0 auto}.pbar i{display:block;height:100%;background:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:700;z-index:20;display:none}
+</style>
+<div class="sheet" id="shSheet" role="dialog" aria-label="Nákupní seznam">
+  <div class="hd"><h2 style="font-size:24px">Nákup na týden</h2><button class="x" id="shClose" aria-label="Zavřít">✕</button></div>
+  <div class="bd"><ul class="shop" id="shop"></ul><div class="row" style="padding:14px 0"><button class="btn p" id="shCopy">Zkopírovat seznam</button></div></div>
+</div>
+<div class="sheet" id="plSheet" role="dialog" aria-label="Trénink">
+  <div class="hd"><span class="lbl num" id="plPos">1 / 20</span><button class="btn s" id="plEnd">Ukončit</button></div>
+  <div class="pbar"><i id="plBar"></i></div>
+  <div class="bd pl" id="plBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// ---------- data ----------
+// typ: s snídaně, x svačina, o oběd, v večeře; k kcal, b bílkoviny g; i ingredience [název, množství, jednotka]
+const MEALS=[
+{t:'s',n:'Ovesná kaše s jogurtem a borůvkami',k:430,b:22,i:[['ovesné vločky',60,'g'],['bílý jogurt',150,'g'],['mléko polotučné',150,'ml'],['borůvky (i mražené)',100,'g']]},
+{t:'s',n:'Míchaná vejce se šunkou a chlebem',k:470,b:33,i:[['vejce',3,'ks'],['šunka nejvyšší jakosti',50,'g'],['celozrnný chléb',60,'g'],['rajčata',1,'ks']]},
+{t:'s',n:'Tvaroh s jablkem a ořechy',k:420,b:35,i:[['polotučný tvaroh',250,'g'],['jablka',1,'ks'],['vlašské ořechy',15,'g'],['skořice',0,'']]},
+{t:'s',n:'Chléb s cottage a paprikou',k:410,b:30,i:[['celozrnný chléb',80,'g'],['cottage',200,'g'],['paprika',1,'ks']]},
+{t:'s',n:'Řecký jogurt s müsli a banánem',k:450,b:26,i:[['řecký jogurt 2 %',250,'g'],['müsli bez cukru',40,'g'],['banány',1,'ks']]},
+{t:'s',n:'Omeleta se špenátem a sýrem',k:440,b:32,i:[['vejce',3,'ks'],['eidam 30 %',30,'g'],['špenát',50,'g'],['celozrnný chléb',50,'g']]},
+{t:'s',n:'Ovesné lívance s tvarohem',k:460,b:38,i:[['ovesné vločky',50,'g'],['vejce',2,'ks'],['polotučný tvaroh',150,'g'],['jahody (i mražené)',80,'g']]},
+{t:'x',n:'Skyr s jahodami',k:160,b:18,i:[['skyr bílý',150,'g'],['jahody (i mražené)',100,'g']]},
+{t:'x',n:'Jablko a mandle',k:200,b:5,i:[['jablka',1,'ks'],['mandle',20,'g']]},
+{t:'x',n:'Cottage s rajčaty',k:180,b:18,i:[['cottage',150,'g'],['rajčata',2,'ks']]},
+{t:'x',n:'Šunka s okurkou a krajícem chleba',k:190,b:14,i:[['šunka nejvyšší jakosti',50,'g'],['okurka salátová',0.5,'ks'],['celozrnný chléb',40,'g']]},
+{t:'x',n:'Kefír a banán',k:230,b:9,i:[['kefír',250,'ml'],['banány',1,'ks']]},
+{t:'x',n:'Vařená vejce s paprikou',k:170,b:13,i:[['vejce',2,'ks'],['paprika',1,'ks']]},
+{t:'x',n:'Tuňák s rýžovými chlebíčky',k:180,b:21,i:[['tuňák ve vlastní šťávě',80,'g'],['rýžové chlebíčky',2,'ks']]},
+{t:'x',n:'Tvarohová pomazánka s mrkví',k:190,b:16,i:[['polotučný tvaroh',100,'g'],['mrkev',1,'ks'],['rýžové chlebíčky',2,'ks']]},
+{t:'o',n:'Kuřecí prsa, rýže a brokolice',k:560,b:50,i:[['kuřecí prsa',150,'g'],['rýže basmati',70,'g'],['brokolice',200,'g'],['olivový olej',5,'ml']]},
+{t:'o',n:'Hovězí guláš s chlebem',k:600,b:42,i:[['hovězí kližka',150,'g'],['cibule',1,'ks'],['celozrnný chléb',80,'g'],['sladká paprika mletá',0,'']]},
+{t:'o',n:'Losos s brambory a salátem',k:640,b:37,i:[['losos',150,'g'],['brambory',250,'g'],['ledový salát',0.25,'ks'],['citron',0.5,'ks']]},
+{t:'o',n:'Krůtí na paprice s těstovinami',k:620,b:50,i:[['krůtí prsa',150,'g'],['celozrnné těstoviny',80,'g'],['paprika',1,'ks'],['bílý jogurt',50,'g']]},
+{t:'o',n:'Čočka na kyselo s vejcem',k:580,b:33,i:[['čočka',90,'g'],['vejce',1,'ks'],['celozrnný chléb',50,'g'],['kyselá okurka',1,'ks']]},
+{t:'o',n:'Kuřecí rizoto se zeleninou',k:590,b:45,i:[['kuřecí prsa',130,'g'],['rýže basmati',70,'g'],['mražená zeleninová směs',150,'g'],['parmazán',15,'g']]},
+{t:'o',n:'Vepřová panenka, kaše a fazolky',k:590,b:44,i:[['vepřová panenka',150,'g'],['brambory',250,'g'],['mléko polotučné',50,'ml'],['zelené fazolky',150,'g']]},
+{t:'o',n:'Chilli con carne s rýží',k:640,b:43,i:[['hovězí mleté libové',130,'g'],['červené fazole (konzerva)',100,'g'],['drcená rajčata',200,'g'],['rýže basmati',60,'g']]},
+{t:'o',n:'Treska s brambory a mrkvovým salátem',k:480,b:42,i:[['treska filé',200,'g'],['brambory',250,'g'],['mrkev',2,'ks'],['citron',0.5,'ks']]},
+{t:'o',n:'Kuřecí tortilla se zeleninou',k:560,b:45,i:[['kuřecí prsa',130,'g'],['celozrnné tortilly',2,'ks'],['ledový salát',0.25,'ks'],['bílý jogurt',60,'g']]},
+{t:'v',n:'Zapečené kuře se zeleninou a mozzarellou',k:430,b:47,i:[['kuřecí prsa',120,'g'],['mražená zeleninová směs',300,'g'],['mozzarella light',60,'g']]},
+{t:'v',n:'Tvarohová pomazánka s chlebem a zeleninou',k:440,b:38,i:[['polotučný tvaroh',200,'g'],['celozrnný chléb',80,'g'],['ředkvičky nebo okurka',100,'g']]},
+{t:'v',n:'Tuňákový salát s vejcem a fazolemi',k:450,b:45,i:[['tuňák ve vlastní šťávě',130,'g'],['vejce',1,'ks'],['červené fazole (konzerva)',100,'g'],['olivový olej',10,'ml']]},
+{t:'v',n:'Zeleninová omeleta s krajícem chleba',k:440,b:30,i:[['vejce',3,'ks'],['paprika',1,'ks'],['eidam 30 %',20,'g'],['celozrnný chléb',50,'g']]},
+{t:'v',n:'Krůtí karbanátky se salátem',k:420,b:40,i:[['krůtí mleté',150,'g'],['ledový salát',0.25,'ks'],['rajčata',2,'ks'],['celozrnný chléb',50,'g']]},
+{t:'v',n:'Řecký salát s grilovaným kuřetem',k:430,b:42,i:[['kuřecí prsa',130,'g'],['balkánský sýr light',40,'g'],['okurka salátová',0.5,'ks'],['rajčata',2,'ks'],['olivový olej',10,'ml']]},
+{t:'v',n:'Kuřecí vývar s masem a nudlemi',k:380,b:35,i:[['kuřecí stehna bez kůže',150,'g'],['vlasové nudle',40,'g'],['mrkev',2,'ks'],['celer',50,'g']]},
+{t:'v',n:'Šopský salát s cottage a chlebem',k:400,b:28,i:[['cottage',150,'g'],['rajčata',2,'ks'],['okurka salátová',0.5,'ks'],['celozrnný chléb',60,'g']]},
+{t:'s',n:'Shakshuka – vejce v rajčatové omáčce',k:450,b:28,i:[['vejce',3,'ks'],['drcená rajčata',200,'g'],['paprika',1,'ks'],['cibule',0.5,'ks'],['celozrnný chléb',60,'g']]},
+{t:'s',n:'Avokádový toast s vejci',k:460,b:24,i:[['celozrnný toastový chléb',2,'ks'],['avokádo',0.5,'ks'],['vejce',2,'ks'],['rajčata',1,'ks']]},
+{t:'s',n:'Overnight oats s tvarohem a malinami',k:440,b:32,i:[['ovesné vločky',50,'g'],['polotučný tvaroh',150,'g'],['mléko polotučné',100,'ml'],['maliny (i mražené)',80,'g']]},
+{t:'s',n:'Frittata s cuketou a šunkou',k:420,b:34,i:[['vejce',3,'ks'],['cuketa',0.5,'ks'],['šunka nejvyšší jakosti',40,'g'],['celozrnný chléb',40,'g']]},
+{t:'x',n:'Hummus se zeleninovými tyčinkami',k:200,b:8,i:[['hummus',70,'g'],['mrkev',1,'ks'],['okurka salátová',0.5,'ks']]},
+{t:'x',n:'Skyr s kakaem a banánem',k:220,b:20,i:[['skyr bílý',150,'g'],['kakao holandské',5,'g'],['banány',0.5,'ks']]},
+{t:'x',n:'Edamame se solí',k:190,b:17,i:[['edamame mražené',150,'g']]},
+{t:'o',n:'Kuřecí teriyaki s rýží a zeleninou',k:600,b:48,i:[['kuřecí prsa',150,'g'],['rýže jasmínová',70,'g'],['mražená wok zelenina',200,'g'],['teriyaki omáčka',20,'ml']]},
+{t:'o',n:'Špagety boloňské s libovým masem',k:640,b:42,i:[['hovězí mleté libové',120,'g'],['celozrnné špagety',80,'g'],['drcená rajčata',200,'g'],['cibule',0.5,'ks'],['parmazán',10,'g']]},
+{t:'o',n:'Kuřecí kari s rýží',k:610,b:45,i:[['kuřecí prsa',150,'g'],['rýže basmati',70,'g'],['kokosové mléko light',80,'ml'],['kari koření',0,''],['špenát',100,'g']]},
+{t:'o',n:'Mexická miska s rýží, fazolemi a kuřetem',k:620,b:46,i:[['kuřecí prsa',130,'g'],['rýže basmati',60,'g'],['černé fazole (konzerva)',80,'g'],['kukuřice (konzerva)',50,'g'],['salsa',50,'g']]},
+{t:'o',n:'Těstovinový salát s tuňákem',k:560,b:40,i:[['celozrnné těstoviny',80,'g'],['tuňák ve vlastní šťávě',130,'g'],['cherry rajčata',150,'g'],['bílý jogurt',60,'g']]},
+{t:'o',n:'Kuskus s kuřetem a pečenou zeleninou',k:590,b:46,i:[['kuřecí prsa',140,'g'],['kuskus',70,'g'],['cuketa',0.5,'ks'],['paprika',1,'ks'],['olivový olej',5,'ml']]},
+{t:'o',n:'Gnocchi se špenátem a kuřetem',k:600,b:42,i:[['gnocchi',200,'g'],['kuřecí prsa',120,'g'],['špenát',100,'g'],['smetana na vaření 12 %',40,'ml']]},
+{t:'v',n:'Krevety se zeleninou z woku',k:400,b:40,i:[['krevety loupané (mražené)',180,'g'],['mražená wok zelenina',300,'g'],['sójová omáčka',15,'ml'],['rýžové nudle',30,'g']]},
+{t:'v',n:'Caesar salát s kuřetem (lehký dresink)',k:450,b:44,i:[['kuřecí prsa',140,'g'],['římský salát',1,'ks'],['parmazán',15,'g'],['bílý jogurt',60,'g'],['celozrnný toastový chléb',1,'ks']]},
+{t:'v',n:'Cuketa plněná krůtím masem',k:420,b:40,i:[['cuketa',1,'ks'],['krůtí mleté',140,'g'],['drcená rajčata',100,'g'],['mozzarella light',30,'g']]},
+{t:'v',n:'Kuřecí fajitas',k:440,b:40,i:[['kuřecí prsa',130,'g'],['celozrnné tortilly',1,'ks'],['paprika',1,'ks'],['cibule',0.5,'ks'],['bílý jogurt',50,'g']]},
+{t:'v',n:'Pstruh s pečenou zeleninou',k:430,b:42,i:[['pstruh (filé nebo celý)',200,'g'],['brambory',120,'g'],['cuketa',0.5,'ks'],['olivový olej',5,'ml']]},
+{t:'v',n:'Cizrnové kari se zeleninou a vejcem',k:430,b:24,i:[['cizrna (konzerva)',120,'g'],['drcená rajčata',150,'g'],['špenát',100,'g'],['vejce',2,'ks'],['kari koření',0,'']]}
+];
+// [název, typ, podíl kcal, posun od snídaně v minutách]
+const SLOTS=[['Snídaně','s',.25,0],['Svačina','x',.1,180],['Oběd','o',.3,330],['Svačina','x',.1,510],['Večeře','v',.25,690]];
+const slotTime=j=>{const[h,m]=(S.p.start||'07:00').split(':').map(Number);const t=h*60+m+SLOTS[j][3];return Math.floor(t/60)%24+':'+pad(t%60)};
+const DN=['Po','Út','St','Čt','Pá','So','Ne'];
+const LVL=['Začátek','Mírně pokročilý','Pokročilý'],MUL=[1,1.35,1.7],REST=[60,45,30];
+const V=(a,l)=>a[Math.min(l,a.length-1)];
+const EX={
+ A:l=>[{n:V(['Dřep','Dřep s výdrží dole','Dřep s výskokem'],l),c:'Chodidla na šíři ramen, záda rovná, kolena směrem ke špičkám.',r:12},
+       {n:V(['Kliky o stůl','Kliky na kolenou','Kliky'],l),c:'Tělo v jedné linii, lokty kolem 45° od těla.',r:8},
+       {n:'Hýžďový most',c:'Leh na zádech, zvedni pánev a nahoře na vteřinu zatni hýždě.',r:15},
+       {n:'Prkno na předloktích',c:'Břicho zpevněné, pánev nepadá ani netrčí.',t:25},
+       {n:V(['Horolezec pomalu','Horolezec','Horolezec rychle'],l),c:'Z pozice kliku střídavě přitahuj kolena k hrudi.',t:30}],
+ B:l=>[{n:'Výpady vzad',c:'Krok dozadu, zadní koleno těsně nad zem, střídej nohy.',r:8,p:'každá noha'},
+       {n:V(['Kliky o stůl','Kliky na kolenou','Kliky na úzko'],l),c:'Pomalu dolů, rázně nahoru.',r:8},
+       {n:'Superman',c:'Leh na břiše, zvedni současně ruce a nohy, 2 s výdrž.',r:10},
+       {n:'Boční prkno',c:V(['Opora o koleno a předloktí.','Opora o chodidla a předloktí.','Opora o chodidla, horní noha zvednutá.'],l),t:20,p:'každá strana'},
+       {n:V(['Pochod s koleny vysoko','Skipping na místě','Výskoky s roznožením'],l),c:'Drž tempo, dýchej pravidelně.',t:40}],
+ C:l=>[{n:V(['Dřep','Dřep','Dřep s výskokem'],l),t:40},{n:V(['Kliky o stůl','Kliky na kolenou','Kliky'],l),t:30},{n:'Horolezec',t:30},{n:'Výpady vzad střídavě',t:40},{n:'Prkno na předloktích',t:30}]
+};
+const WEEK=[['A','Trénink A','celé tělo, cca 25 min'],['W','Chůze','40–60 min svižně nebo 8–10 tisíc kroků'],['B','Trénink B','celé tělo, cca 25 min'],['W','Chůze','40–60 min svižně'],['C','Trénink C','kruhový trénink, cca 20 min'],['W','Delší procházka','60–90 min, klidně výlet'],['R','Volno','odpočinek, protažení']];
+
+// ---------- stav ----------
+const KEY='hubnuti.v1';
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ds(new Date());
+const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const fmt=(n,d=0)=>n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S={p:{sex:'m',age:46,h:181,w:88,goal:75,act:1.5,tempo:0.5},wl:[{d:today(),w:88}],plan:null,wo:[],lvl:0,tab:'jidlo'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const curW=()=>S.wl.length?[...S.wl].sort((a,b)=>a.d<b.d?-1:1).at(-1).w:S.p.w;
+function calc(){const p=S.p,w=curW();
+ const bmr=10*w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161),tdee=bmr*p.act;
+ const kcal=Math.max(p.sex==='m'?1500:1200,Math.round((tdee-p.tempo*1100)/50)*50);
+ return{bmr:Math.round(bmr),tdee:Math.round(tdee/10)*10,kcal,prot:Math.round(1.8*w/5)*5,bmi:w/((p.h/100)**2),bmiG:p.goal/((p.h/100)**2),weeks:Math.max(0,Math.ceil((w-p.goal)/p.tempo))}}
+
+// ---------- jídelníček ----------
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1800)};
+const scaleFor=(m,share)=>Math.min(1.5,Math.max(.7,Math.round(calc().kcal*share/m.k*20)/20));
+function pick(type,used,not){const c=MEALS.map((m,i)=>[m,i]).filter(([m,i])=>m.t===type&&i!==not);
+ const min=Math.min(...c.map(([,i])=>used[i]||0));const pool=c.filter(([,i])=>(used[i]||0)===min);return pool[Math.floor(Math.random()*pool.length)][1]}
+function newWeek(){const used={};const days=[];
+ for(let d=0;d<7;d++)days.push(SLOTS.map(([, t, sh])=>{const i=pick(t,used,-1);used[i]=(used[i]||0)+1;return{i,s:scaleFor(MEALS[i],sh),e:false}}));
+ S.plan={start:ds(monday(new Date())),days};save()}
+if(!S.plan||S.plan.start!==ds(monday(new Date())))newWeek();
+let selDay=(new Date().getDay()+6)%7;
+function qty(q,u,s){if(!u)return'';if(u==='ks'){const v=Math.round(q*s*2)/2;return fmt(v,v%1?1:0)+' ks'}return fmt(Math.round(q*s/5)*5)+' '+u}
+function renderDays(){const st=pd(S.plan.start),t=today();
+ document.getElementById('days').innerHTML=DN.map((n,d)=>{const x=new Date(st);x.setDate(x.getDate()+d);
+  return`<button data-d="${d}" class="${d===selDay?'on':''} ${ds(x)===t?'today':''}">${n}<small>${x.getDate()}.${x.getMonth()+1}.</small></button>`}).join('')}
+function renderMeals(){const day=S.plan.days[selDay],c=calc();let K=0,B=0,KE=0,BE=0;
+ document.getElementById('meals').innerHTML=day.map((x,j)=>{const m=MEALS[x.i],k=Math.round(m.k*x.s),b=Math.round(m.b*x.s);K+=k;B+=b;if(x.e){KE+=k;BE+=b}
+  return`<div class="meal ${x.e?'done':''}"><div class="k num">${slotTime(j)}<small>${fmt(k)} kcal<br>${b} g bílk.</small></div><div>
+   <div class="slot">${SLOTS[j][0]}</div><h3>${m.n}</h3><ul>${m.i.map(([n,q,u])=>`<li>${n}${u?' '+qty(q,u,x.s):''}</li>`).join('')}</ul>
+   <div class="row"><button class="btn s" data-eat="${j}">${x.e?'Zrušit snědeno':'Snědeno'}</button><button class="btn s" data-swap="${j}">Vyměnit</button></div></div></div>`}).join('');
+ document.getElementById('dK').textContent=fmt(KE);document.getElementById('dB').textContent=fmt(BE)+' g';
+ document.getElementById('dKt').textContent=`plán ${fmt(K)} z cíle ${fmt(c.kcal)} kcal`;document.getElementById('dBt').textContent=`plán ${B} z cíle ${c.prot} g`;
+ document.getElementById('dKm').style.width=Math.min(100,KE/c.kcal*100)+'%';document.getElementById('dBm').style.width=Math.min(100,BE/c.prot*100)+'%'}
+document.getElementById('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;selDay=+b.dataset.d;renderDays();renderMeals()};
+document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');if(!b)return;const day=S.plan.days[selDay];
+ if(b.dataset.eat){const x=day[+b.dataset.eat];x.e=!x.e}
+ if(b.dataset.swap){const j=+b.dataset.swap,used={};S.plan.days.flat().forEach(x=>used[x.i]=(used[x.i]||0)+1);const i=pick(SLOTS[j][1],used,day[j].i);day[j]={i,s:scaleFor(MEALS[i],SLOTS[j][2]),e:false}}
+ save();renderMeals()};
+document.getElementById('bNewWeek').onclick=()=>{const b=document.getElementById('bNewWeek');if(b.dataset.c){delete b.dataset.c;b.textContent='Nový týden';newWeek();renderMeals();toast('Nový jídelníček je hotový')}else{b.dataset.c=1;b.textContent='Opravdu přegenerovat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Nový týden'},3000)}};
+function shopList(){const m={};S.plan.days.flat().forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
+ return Object.entries(m).sort().map(([k,v])=>{const[n,u]=k.split('|');return[n,u==='ks'?fmt(Math.ceil(v*2)/2,(Math.ceil(v*2)/2)%1?1:0)+' ks':(v>=1000?fmt(v/1000,1)+(u==='g'?' kg':' l'):fmt(Math.ceil(v/10)*10)+' '+u)]})}
+document.getElementById('bShop').onclick=()=>{document.getElementById('shop').innerHTML=shopList().map(([n,q])=>`<li><span>${n}</span><b class="num">${q}</b></li>`).join('');document.getElementById('shSheet').classList.add('on')};
+document.getElementById('shClose').onclick=()=>document.getElementById('shSheet').classList.remove('on');
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Zkopírováno'),()=>toast('Kopírování se nepovedlo'));
+document.getElementById('shCopy').onclick=()=>copy(shopList().map(([n,q])=>`${n} – ${q}`).join('\n'));
+
+// ---------- cvičení ----------
+const todayIdx=()=>(new Date().getDay()+6)%7;
+function steps(k){const l=S.lvl,ex=EX[k](l),out=[];
+ if(k==='C'){const rounds=3+l;for(let r=0;r<rounds;r++){ex.forEach((e,j)=>{out.push({w:1,n:e.n,t:Math.round(e.t*(1+l*.15)),tag:`Kolo ${r+1}/${rounds}`});if(j<ex.length-1)out.push({n:'Pauza',t:20,nx:ex[j+1].n})});if(r<rounds-1)out.push({n:'Pauza mezi koly',t:60,nx:ex[0].n})}return out}
+ ex.forEach((e,j)=>{for(let s=0;s<3;s++){out.push({w:1,n:e.n,c:e.c,r:e.r&&Math.round(e.r*MUL[l]),t:e.t&&Math.round(e.t*MUL[l]/5)*5,p:e.p,tag:`Série ${s+1}/3`});
+  const last=j===ex.length-1&&s===2;if(!last)out.push({n:'Pauza',t:REST[l],nx:s<2?e.n:ex[j+1].n})}});return out}
+function renderCvik(){const t=todayIdx(),w=WEEK[t],c=document.getElementById('cPick');
+ const k=['A','B','C'].includes(w[0])?w[0]:c.value;
+ document.getElementById('cToday').textContent=w[1];document.getElementById('cTodaySub').textContent=w[2]+(w[0]==='W'||w[0]==='R'?'. Trénink si můžeš pustit i dnes.':'');
+ if(['A','B','C'].includes(w[0]))c.value=w[0];
+ document.getElementById('lvl').innerHTML=LVL.map((n,i)=>`<button data-l="${i}" class="${i===S.lvl?'on':''}">${n}</button>`).join('');
+ const done=S.wo.filter(x=>x.l===S.lvl).length;
+ document.getElementById('lvlNote').textContent=`Na této úrovni máš ${done} tréninků.`+(S.lvl<2?(done>=8?' Jestli ti to přijde snadné, přepni na vyšší úroveň.':' Po zhruba 8 trénincích zkus vyšší úroveň.'):'');
+ const st=monday(new Date());
+ document.getElementById('plan').innerHTML=WEEK.map((w,d)=>{const x=new Date(st);x.setDate(x.getDate()+d);const dn=S.wo.some(o=>o.d===ds(x));
+  return`<li class="${d===t?'today':''}"><span class="d">${DN[d]}</span><span class="what">${w[1]}<small>${w[2]}</small></span><span class="lbl">${dn?'✓ hotovo':''}</span></li>`}).join('');
+ renderEx()}
+function renderEx(){const k=document.getElementById('cPick').value,l=S.lvl,ex=EX[k](l);
+ document.getElementById('exTitle').textContent=k==='C'?`Trénink C: ${3+l} kola, 20 s pauza mezi cviky`:`Trénink ${k}: 3 série, pauza ${REST[l]} s`;
+ document.getElementById('exList').innerHTML=ex.map(e=>{const q=k==='C'?Math.round(e.t*(1+l*.15))+' s':e.r?Math.round(e.r*MUL[l])+'×':Math.round(e.t*MUL[l]/5)*5+' s';
+  return`<li><span class="q num">${q}</span><span><b>${e.n}</b>${e.p?`<span>${e.p}. </span>`:''}<span>${e.c||''}</span></span></li>`}).join('')}
+document.getElementById('cPick').onchange=renderEx;
+document.getElementById('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.lvl=+b.dataset.l;save();renderCvik()};
+
+// přehrávač
+let P=null,AC=null;
+const beep=(f=880,d=.15)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+function plShow(){const s=P.st[P.i],b=document.getElementById('plBody');
+ document.getElementById('plPos').textContent=`${P.i+1} / ${P.st.length}`;document.getElementById('plBar').style.width=(P.i/P.st.length*100)+'%';
+ clearInterval(P.tm);
+ if(s.w&&s.r){b.innerHTML=`<span class="tag">${s.tag}</span><h2>${s.n}</h2><div class="cnt">${s.r}×</div><p>${s.p?s.p+'. ':''}${s.c||''}</p><button class="btn r" id="plNext" style="min-width:200px">Hotovo</button>`}
+ else{let end=Date.now()+s.t*1000;
+  b.innerHTML=`<span class="tag">${s.w?s.tag:'Další: '+s.nx}</span><h2>${s.n}</h2><div class="cnt ${s.w?'':'rest'}" id="plT">${s.t}</div><p>${s.c||''}</p><div class="row" style="justify-content:center"><button class="btn" id="plPlus">+15 s</button><button class="btn ${s.w?'p':'r'}" id="plNext">${s.w?'Hotovo':'Přeskočit'}</button></div>`;
+  document.getElementById('plPlus').onclick=()=>{end+=15000};
+  P.tm=setInterval(()=>{const r=Math.ceil((end-Date.now())/1000),e=document.getElementById('plT');if(!e)return;e.textContent=Math.max(0,r);if(r<=3&&r>0&&r!==P.lb){P.lb=r;beep(660,.08)}if(r<=0){beep(990,.25);next()}},200)}
+ document.getElementById('plNext').onclick=next}
+function next(){clearInterval(P.tm);P.i++;if(P.i>=P.st.length)return finish();plShow()}
+function finish(){S.wo.push({d:today(),k:P.k,l:S.lvl});save();clearInterval(P.tm);
+ document.getElementById('plBar').style.width='100%';document.getElementById('plPos').textContent='Hotovo';
+ document.getElementById('plBody').innerHTML=`<h2>Trénink ${P.k} je hotový</h2><div class="cnt">✓</div><p>Doplň vodu a do hodiny si dej jídlo s bílkovinami.</p><button class="btn p" id="plDone">Zavřít</button>`;
+ document.getElementById('plDone').onclick=closeP;P=null}
+function closeP(){if(P)clearInterval(P.tm);P=null;document.getElementById('plSheet').classList.remove('on');renderCvik()}
+document.getElementById('bStart').onclick=()=>{beep(440,.01);const k=document.getElementById('cPick').value;P={k,st:steps(k),i:0};document.getElementById('plSheet').classList.add('on');plShow()};
+document.getElementById('plEnd').onclick=closeP;
+
+// ---------- váha ----------
+const sortedW=()=>[...S.wl].sort((a,b)=>a.d<b.d?-1:1);
+function trend(){const w=sortedW();if(w.length<2)return null;const last=pd(w.at(-1).d),from=w.filter(x=>(last-pd(x.d))/864e5<=21);const a=from.length>=2?from:w;
+ const days=(pd(a.at(-1).d)-pd(a[0].d))/864e5;return days<5?null:(a[0].w-a.at(-1).w)/days*7}
+function renderVaha(){const w=sortedW(),c=calc(),now=curW(),tr=trend();
+ document.getElementById('sNow').textContent=fmt(now,1);
+ document.getElementById('sRate').textContent=tr==null?'–':(tr>=0?'−':'+')+fmt(Math.abs(tr),1);
+ let eta='–';const rate=tr&&tr>0.05?tr:S.p.tempo;if(now>S.p.goal){const d=new Date();d.setDate(d.getDate()+Math.round((now-S.p.goal)/rate*7));eta=d.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'})}else eta='splněno';
+ document.getElementById('sEta').textContent=eta;
+ document.getElementById('log').innerHTML=w.slice().reverse().map(x=>`<li><span>${pd(x.d).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric',year:'numeric'})}</span><span><b class="num">${fmt(x.w,1)} kg</b><button class="x" data-del="${x.d}" aria-label="Smazat záznam">×</button></span></li>`).join('');
+ drawChart()}
+const svg=document.getElementById('chart');
+function drawChart(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const w=sortedW(),g=S.p.goal;
+ if(w.length<1){svg.innerHTML='';return}
+ const t0=pd(w[0].d).getTime(),t1=Math.max(pd(w.at(-1).d).getTime(),t0+7*864e5);
+ const lo=Math.min(g,...w.map(x=>x.w))-1,hi=Math.max(...w.map(x=>x.w))+1,L=34,R=10,T=10,B=24;
+ const X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+ const css=getComputedStyle(document.body),ink=css.color;
+ let s='';const step=(hi-lo)>12?4:2;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
+ s+=`<line x1="${L}" x2="${W-R}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(g)-6}" text-anchor="end" font-size="12" font-weight="700" fill="var(--red)">cíl ${fmt(g,1)}</text>`;
+ const pts=w.map(x=>[X(pd(x.d).getTime()),Y(x.w)]);
+ s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>`;
+ if(pts.length<=40)s+=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="currentColor"/>`).join('');
+ const f=d=>{const x=pd(d);return x.getDate()+'.'+(x.getMonth()+1)+'.'};
+ s+=`<text x="${L}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6">${f(w[0].d)}</text>`;if(w.length>1)s+=`<text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${f(w.at(-1).d)}</text>`;
+ svg.innerHTML=s}
+const ro=new ResizeObserver(drawChart);ro.observe(svg);
+document.getElementById('wD').value=today();
+document.getElementById('fW').onsubmit=e=>{e.preventDefault();const d=document.getElementById('wD').value,v=parseFloat(String(document.getElementById('wV').value).replace(',','.'));
+ if(!d||!(v>30&&v<300))return toast('Zadej platnou váhu');S.wl=S.wl.filter(x=>x.d!==d);S.wl.push({d,w:Math.round(v*10)/10});save();document.getElementById('wV').value='';renderAll();toast('Uloženo')};
+document.getElementById('log').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;S.wl=S.wl.filter(x=>x.d!==b.dataset.del);save();renderAll()};
+
+// ---------- profil ----------
+const F={pSex:'sex',pAge:'age',pH:'h',pGoal:'goal',pAct:'act',pTempo:'tempo',pStart:'start'};
+function renderProfil(){const c=calc();if(!S.p.start)S.p.start='07:00';for(const[id,k]of Object.entries(F))document.getElementById(id).value=S.p[k];
+ document.getElementById('res').innerHTML=[['Denní cíl',fmt(c.kcal)+' kcal'],['Bílkoviny',c.prot+' g'],['Výdej celkem','≈ '+fmt(c.tdee)+' kcal'],['Klidový výdej',fmt(c.bmr)+' kcal'],['BMI teď',fmt(c.bmi,1)],['BMI v cíli',fmt(c.bmiG,1)]].map(([l,v])=>`<div><div class="lbl">${l}</div><div class="big num" style="font-size:24px">${v}</div></div>`).join('')}
+document.getElementById('fP').onchange=()=>{for(const[id,k]of Object.entries(F)){const v=document.getElementById(id).value;S.p[k]=k==='sex'||k==='start'?(v||S.p[k]):parseFloat(v)||S.p[k]}
+ S.plan.days.forEach(d=>d.forEach((x,j)=>x.s=scaleFor(MEALS[x.i],SLOTS[j][2])));save();renderAll();toast('Přepočítáno')};
+document.getElementById('bExp').onclick=()=>copy(JSON.stringify(S));
+document.getElementById('bImp').onclick=()=>{const t=document.getElementById('impTxt');if(t.style.display==='none'){t.style.display='block';t.focus();return}
+ try{const n=JSON.parse(t.value);if(!n.p||!Array.isArray(n.wl))throw 0;S=n;save();t.value='';t.style.display='none';renderAll();toast('Obnoveno')}catch(e){toast('Záloha není platná')}};
+document.getElementById('bReset').onclick=()=>{const b=document.getElementById('bReset');if(!b.dataset.c){b.dataset.c=1;b.textContent='Opravdu smazat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Smazat vše'},3000);return}
+ try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+// ---------- navigace ----------
+const TT={jidlo:'Jídelníček',cvik:'Cvičení',vaha:'Váha',profil:'Profil'};
+function tab(v){S.tab=v;save();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)};
+function renderTop(){const start=sortedW()[0]?.w??S.p.w,now=curW(),g=S.p.goal,tot=Math.max(.1,start-g),lost=start-now;
+ document.getElementById('tW').textContent=fmt(now,1)+' kg';document.getElementById('tGoal').textContent='cíl '+fmt(g,1)+' kg';
+ document.getElementById('tBar').style.width=Math.max(0,Math.min(100,lost/tot*100))+'%';
+ document.getElementById('tLost').textContent=(lost>=0?'shozeno ':'přibráno ')+fmt(Math.abs(lost),1)+' kg';document.getElementById('tLeft').textContent=now>g?'zbývá '+fmt(now-g,1)+' kg':'cíl splněn'}
+function renderAll(){renderTop();renderDays();renderMeals();renderCvik();renderVaha();renderProfil()}
+renderAll();tab(S.tab||'jidlo');
+
+// offline režim
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
