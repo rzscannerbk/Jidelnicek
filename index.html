@@ -326,7 +326,7 @@ textarea.in{min-height:90px;font-size:13px}
   <button data-v="jidlo" class="on"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Jídlo</button>
   <button data-v="cvik"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Cvičení</button>
   <div class="pcell"><button class="plusb" id="plusb" aria-label="Další volby" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v22M5 16h22"/></svg></button></div>
-  <button data-v="vaha"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg>Hmotnost</button>
+  <button data-v="vaha"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-4M12 16V6M17 16v-7"/></svg>Statistiky</button>
   <button data-v="kal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendář</button>
 </nav>
 
@@ -404,8 +404,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.30';
+const VER='1.31';
 const CHANGELOG=[
+ ['1.31','prosinec 2026',['Záložka Hmotnost přejmenovaná na Statistiky (hmotnost, obvod pasu, později tuk)']],
  ['1.30','prosinec 2026',['Kalendář: služby jako barevný rámeček dne, šipka trendu hmotnosti u dnů s vážením','Mezi měsíci se přejíždí prstem']],
  ['1.29','prosinec 2026',['Aktuální jídlo už nezajíždí pod hlavičku']],
  ['1.28','prosinec 2026',['Větší tlačítko + a plus přesně uprostřed kruhu']],
@@ -925,7 +926,7 @@ document.getElementById('bNews').onclick=showNews;document.getElementById('nwClo
 // ---------- navigace ----------
 // výška spodní lišty → dok s dny a vodou na ni přesně dosedne
 {const tb=document.getElementById('tabs'),dk=document.querySelector('.dock'),tp=document.querySelector('.top'),r=document.documentElement.style,set=()=>{r.setProperty('--tabh',tb.offsetHeight+'px');r.setProperty('--toph',tp.offsetHeight+'px');if(dk.offsetHeight)r.setProperty('--dockh',dk.offsetHeight+'px')};set();new ResizeObserver(set).observe(tb);new ResizeObserver(set).observe(dk);new ResizeObserver(set).observe(tp)}
-const TT={jidlo:'Hubnu a ty?',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Hmotnost',profil:'Profil'};
+const TT={jidlo:'Hubnu a ty?',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Statistiky',profil:'Profil'};
 function tab(v){S.tab=v;saveLocal();document.body.classList.toggle('vj',v==='jidlo');if(v==='kal')renderCal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;pmOpen(false);if(b.dataset.v==='jidlo'){if(ensureWindow()||selDay!==TODAY){selDay=TODAY;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
 // posun karty těsně pod pevnou hlavičku (počítáno ručně, iOS ignoruje scroll-margin u sticky hlavičky)
