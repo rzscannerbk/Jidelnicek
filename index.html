@@ -49,7 +49,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <div class="top-row">
-    <div><h1 id="tTitle">Hubnu a ty?</h1><div class="ver" id="tVer"></div></div>
+    <div><h1 id="tTitle">Hubnu! A ty?</h1><div class="ver" id="tVer"></div></div>
     <div style="text-align:right"><div class="num" style="font-weight:800;font-size:20px" id="tW">88 kg</div><small id="tGoal">cíl 75 kg</small></div>
   </div>
   <div class="bar"><i id="tBar" style="width:0"></i></div>
@@ -417,8 +417,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.32';
+const VER='1.33';
 const CHANGELOG=[
+ ['1.33','prosinec 2026',['Nový nadpis: Hubnu! A ty?']],
  ['1.32','prosinec 2026',['Napojení na Apple Zdraví přes zkratku: tep z Garminu, hmotnost a tuk z váhy','Trénink si pamatuje začátek a konec, ve Statistikách → Tep uvidíš průměrný a maximální tep','Statistiky: nové přepínače Tuk a Tep','Ve Statistikách tlačítko Načíst ze Zdraví spustí zkratku hned','Návod na zkratku najdeš v Profilu → Apple Zdraví']],
  ['1.31','prosinec 2026',['Záložka Hmotnost přejmenovaná na Statistiky (hmotnost, obvod pasu, později tuk)']],
  ['1.30','prosinec 2026',['Kalendář: služby jako barevný rámeček dne, šipka trendu hmotnosti u dnů s vážením','Mezi měsíci se přejíždí prstem']],
@@ -1000,7 +1001,7 @@ document.getElementById('bNews').onclick=showNews;document.getElementById('nwClo
 // ---------- navigace ----------
 // výška spodní lišty → dok s dny a vodou na ni přesně dosedne
 {const tb=document.getElementById('tabs'),dk=document.querySelector('.dock'),tp=document.querySelector('.top'),r=document.documentElement.style,set=()=>{r.setProperty('--tabh',tb.offsetHeight+'px');r.setProperty('--toph',tp.offsetHeight+'px');if(dk.offsetHeight)r.setProperty('--dockh',dk.offsetHeight+'px')};set();new ResizeObserver(set).observe(tb);new ResizeObserver(set).observe(dk);new ResizeObserver(set).observe(tp)}
-const TT={jidlo:'Hubnu a ty?',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Statistiky',profil:'Profil'};
+const TT={jidlo:'Hubnu! A ty?',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Statistiky',profil:'Profil'};
 function tab(v){S.tab=v;saveLocal();document.body.classList.toggle('vj',v==='jidlo');if(v==='kal')renderCal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;pmOpen(false);if(b.dataset.v==='jidlo'){if(ensureWindow()||selDay!==TODAY){selDay=TODAY;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
 // posun karty těsně pod pevnou hlavičku (počítáno ručně, iOS ignoruje scroll-margin u sticky hlavičky)
