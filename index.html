@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hubnutí">
@@ -22,7 +22,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#262626);--soft:light-dark(#f4f4f2,#181818);--red:light-dark(#e4002b,#ff3b52);--ok:light-dark(#111,#f2f2f2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
+html,body{margin:0;background:var(--bg);color:var(--ink);touch-action:manipulation}
 body{font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -186,7 +186,9 @@ body.vj .dock{display:block}body.vj main{padding-bottom:calc(var(--tabh,60px) + 
 <style>
 .fig{position:relative;min-height:240px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
-.in{min-height:44px;padding:8px 10px;border:2px solid var(--line);background:var(--bg);font-size:16px;border-radius:0;width:100%}
+.in{min-height:44px;padding:8px 10px;border:2px solid var(--line);background:var(--bg);font-size:16px;border-radius:0;width:100%;max-width:100%;min-width:0;display:block;-webkit-appearance:none;appearance:none}
+input.in[type=time],input.in[type=date]{text-align:left}input.in::-webkit-date-and-time-value{text-align:left;margin:0}
+.form>label{min-width:0;overflow:hidden}select.in{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:32px}
 .in:focus{border-color:var(--ink);outline:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
 .stats .big{font-size:26px}
@@ -354,8 +356,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.19';
+const VER='1.20';
 const CHANGELOG=[
+ ['1.20','prosinec 2026',['Den noční služby je běžný den, večeře hodinu před službou a navíc svačina ve službě ve 23:00','Den po noční je běžný den','Opravené přetékající rámečky v Profilu','Zablokovaný zoom dvěma prsty']],
  ['1.19','prosinec 2026',['Když jsi pozadu s pitím, lišta vody zčervená a ukáže o kolik','Banner „Napij se“, když dlouho nepiješ; zavřeš ho přejetím nahoru']],
  ['1.18','prosinec 2026',['Mezi dny se dá přejíždět prstem i na spodní liště s dny a pitným režimem']],
  ['1.17','prosinec 2026',['Dnešek je v řadě dnů vždy uprostřed (3 dny zpět, 3 dopředu)','Nákupní den v Profilu (výchozí pátek): nákupní seznam je vždy na 7 dní po něm, třeba so–pá','Nový jídelníček mění jen dny, na které ještě nemáš nakoupeno','Krevety vyřazeny z jídelníčku','Tlačítka pod jídly už nezalézají pod spodní lištu']],
@@ -483,12 +486,13 @@ const PREP={
 'Cizrnové kari se zeleninou a vejcem':[25,'Na kapce oleje osmahni cibuli a lžíci kari koření.','Přidej propláchnutou cizrnu a drcená rajčata, duš 10 minut.','Vmíchej špenát a nech zavadnout.','Vejce uvař natvrdo, rozpůl a dej navrch.']
 };
 // [název, typ, podíl kcal]
-const SLOTS=[['Snídaně','s',.25],['Svačina','x',.1],['Oběd','o',.3],['Svačina','x',.1],['Večeře','v',.25]];
+const SLOTS=[['Snídaně','s',.25],['Svačina','x',.1],['Oběd','o',.3],['Svačina','x',.1],['Večeře','v',.25],['Svačina ve službě','x',.1]];
 // rozpis dne podle služby: pořadí slotů, posun v minutách od začátku (snídaně / začátek služby), popisky
 const SHIFT={
  V:{n:'Volno',ord:[0,1,2,3,4],off:[0,180,330,510,690],lab:null,base:'start'},
  D:{n:'Denní',ord:[0,1,2,3,4],off:[-60,180,360,540,780],lab:['Snídaně před službou','Svačina ve službě','Oběd ve službě','Svačina ve službě','Večeře po službě'],base:'day'},
- N:{n:'Noční',ord:[2,1,4,3,0],off:[-90,180,390,570,750],lab:['Oběd před službou','Svačina ve službě','Noční jídlo','Svačina','Malá snídaně, pak spánek'],base:'night'}
+ // noční: běžný den od snídaně, večeře hodinu před službou a navíc svačina ve službě 5 h po začátku (18:00 → 23:00); den po noční je běžný
+ N:{n:'Noční',ord:[0,1,2,3,4,5],lab:['Snídaně','Svačina','Oběd','Svačina','Večeře před službou','Svačina ve službě'],times:()=>{const s=hm(S.p.start),n=hm(S.p.nightS);return[s,s+180,s+330,s+510,n-60,n+300]}}
 };
 const DV=['v pondělí','v úterý','ve středu','ve čtvrtek','v pátek','v sobotu','v neděli'];
 const DN=['Po','Út','St','Čt','Pá','So','Ne'];
@@ -554,7 +558,7 @@ function syncWindow(from){const st=winStart(),old={};
  if(S.plan&&S.plan.days){const os=S.plan.start;S.plan.days.forEach((d,k)=>old[addD(os,k)]=d)}
  const days=[],used={};Object.values(old).flat().forEach(x=>used[x.i]=(used[x.i]||0)+1);
  for(let k=0;k<WIN;k++){const date=addD(st,k),o=old[date];
-  if(o&&(from==null||k<from)){days.push(o);continue}
+  if(o&&(from==null||k<from)){if(o.length<SLOTS.length)o.push(...genDay(date,used,null).slice(o.length));days.push(o);continue}
   const nd=genDay(date,used,days[k-1]||old[addD(date,-1)]);if(o)o.forEach((x,j)=>{if(x.e)nd[j]=x});days.push(nd)}
  S.plan={start:st,days};
  days.forEach((d,k)=>d.forEach((x,j)=>{if(MEALS[x.i].off)swapAt(k,j)}))}
@@ -564,7 +568,7 @@ const idxOf=s=>eDay(s)-eDay(S.plan.start);
 const fd=s=>{const x=pd(s);return DN[(x.getDay()+6)%7].toLowerCase()+' '+x.getDate()+'. '+(x.getMonth()+1)+'.'};
 // nový jídelníček mění jen dny, na které ještě není nakoupeno (po nejbližším nákupním dni)
 function newWeek(){syncWindow(idxOf(addD(shopDate(),1)));save()}
-function ensureWindow(){if(!S.plan||S.plan.start!==winStart()||S.plan.days.length!==WIN||S.plan.days.flat().some(x=>MEALS[x.i].off)){syncWindow();save();return true}return false}
+function ensureWindow(){if(!S.plan||S.plan.start!==winStart()||S.plan.days.length!==WIN||S.plan.days.some(d=>d.length<SLOTS.length)||S.plan.days.flat().some(x=>MEALS[x.i].off)){syncWindow();save();return true}return false}
 let selDay=TODAY;
 ensureWindow();
 const dateOf=d=>addD(S.plan.start,d);
@@ -573,8 +577,8 @@ const shiftOf=d=>S.shifts[dateOf(d)]||'V';
 const hm=s=>{const[h,m]=(s||'07:00').split(':').map(Number);return h*60+m};
 const tm=v=>{v=((v%1440)+1440)%1440;return Math.floor(v/60)+':'+pad(v%60)};
 // řádky dne v pořadí podle služby: {j: index slotu, t: čas, lab: popisek}
-function dayRows(d){const sh=SHIFT[shiftOf(d)],b=hm(sh.base==='day'?S.p.dayS:sh.base==='night'?S.p.nightS:S.p.start);
- return sh.ord.map((j,k)=>({j,t:tm(b+sh.off[k]),m:b+sh.off[k],lab:sh.lab?sh.lab[k]:SLOTS[j][0]}))}
+function dayRows(d){const sh=SHIFT[shiftOf(d)],b=hm(sh.base==='day'?S.p.dayS:S.p.start),ts=sh.times?sh.times():sh.off.map(o=>b+o);
+ return sh.ord.map((j,k)=>({j,t:tm(ts[k]),m:ts[k],lab:sh.lab?sh.lab[k]:SLOTS[j][0]}))}
 // aktuální jídlo = první nesnědené jídlo dneška; vrací {j, pct, txt}
 function curMeal(){if(dateOf(selDay)!==today())return null;const rows=dayRows(selDay),day=S.plan.days[selDay];const n=new Date(),now=n.getHours()*60+n.getMinutes();
  let i=rows.findIndex(r=>!day[r.j].e&&r.m>=now-30);if(i<0){for(let k=rows.length-1;k>=0;k--)if(!day[rows[k].j].e){i=k;break}}if(i<0)return null;
@@ -656,7 +660,7 @@ document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');
   toast(n.split(' ').slice(0,2).join(' ')+'… se už nebude nabízet',()=>{const o=JSON.parse(snap);S.plan=o.plan;S.ban=o.ban;S.fav=o.fav;save();renderMeals();renderFavs()});return}
  save();renderMeals()};
 document.getElementById('bNewWeek').onclick=()=>{const b=document.getElementById('bNewWeek');if(b.dataset.c){delete b.dataset.c;b.textContent='Nový jídelníček';newWeek();renderJidlo();toast('Nový jídelníček od '+fd(addD(shopDate(),1)))}else{b.dataset.c=1;b.textContent='Opravdu přegenerovat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Nový jídelníček'},3000)}};
-function shopList(){const m={},a=idxOf(addD(shopDate(),1));S.plan.days.slice(a,a+7).flat().forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
+function shopList(){const m={},a=idxOf(addD(shopDate(),1));S.plan.days.slice(a,a+7).flatMap((d,k)=>d.filter((x,j)=>j<5||shiftOf(a+k)==='N')).forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
  return Object.entries(m).sort().map(([k,v])=>{const[n,u]=k.split('|');return[n,u==='ks'?fmt(Math.ceil(v*2)/2,(Math.ceil(v*2)/2)%1?1:0)+' ks':(v>=1000?fmt(v/1000,1)+(u==='g'?' kg':' l'):fmt(Math.ceil(v/10)*10)+' '+u)]})}
 document.getElementById('bShop').onclick=()=>{const s=shopDate();document.getElementById('shRange').textContent=`${fd(addD(s,1))} – ${fd(addD(s,7))} · nákup ${s===today()?'dnes':fd(s)}`;document.getElementById('shop').innerHTML=shopList().map(([n,q])=>`<li><span>${n}</span><b class="num">${q}</b></li>`).join('');document.getElementById('shSheet').classList.add('on')};
 document.getElementById('shClose').onclick=()=>document.getElementById('shSheet').classList.remove('on');
@@ -839,6 +843,9 @@ window.HUB={
  loginError(e){$L('loginErr').textContent='Přihlášení se nepovedlo ('+(e.code||e.message)+').'}
 };
 window.dispatchEvent(new Event('hubready'));
+// zákaz zoomu dvěma prsty (iOS ignoruje user-scalable=no) a dvojitým ťuknutím
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 // offline režim
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
