@@ -86,7 +86,6 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .meal li{display:inline}.meal li+li::before{content:" · "}
 .meal.done h3{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
 .meal{cursor:pointer;scroll-margin-top:calc(var(--toph,0px) + 12px)}
-html{scroll-padding-top:var(--toph,0px)}
 .meal.cur{background:light-dark(#f6f5f2,#1a1a1a);margin:0 -18px;padding:16px 18px;border-top-color:transparent}
 .tl{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.tlb{flex:1;height:6px;background:light-dark(#e4e4e4,#333)}.tlb i{display:block;height:100%;background:var(--red)}
 .tl span{font-size:13px;font-weight:700;white-space:nowrap}.tl span.late{color:var(--red)}
@@ -376,8 +375,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.25';
+const VER='1.26';
 const CHANGELOG=[
+ ['1.26','prosinec 2026',['Ťuknutím na Jídlo se aktuální jídlo zastaví hned pod hlavičkou','Nesnědené jídlo zůstává aktuální ještě hodinu po svém čase']],
  ['1.25','prosinec 2026',['Hlavička zůstává nahoře na všech záložkách','Opravené přetékání „Cíl kolem“','Váha přejmenovaná na Hmotnost']],
  ['1.24','prosinec 2026',['Černá hlavička až pod systémový čas, bez bílé mezery nahoře']],
  ['1.23','prosinec 2026',['Nový nadpis: Hubnu a ty?','Nadpis vždy na jednom řádku, váha vpravo nepřetéká']],
@@ -619,7 +619,7 @@ function dayRows(d){const sh=SHIFT[shiftOf(d)],b=hm(sh.base==='day'?S.p.dayS:S.p
  return sh.ord.map((j,k)=>({j,t:tm(ts[k]),m:ts[k],lab:sh.lab?sh.lab[k]:SLOTS[j][0]}))}
 // aktuální jídlo = první nesnědené jídlo dneška; vrací {j, pct, txt}
 function curMeal(){if(dateOf(selDay)!==today())return null;const rows=dayRows(selDay),day=S.plan.days[selDay];const n=new Date(),now=n.getHours()*60+n.getMinutes();
- let i=rows.findIndex(r=>!day[r.j].e&&r.m>=now-30);if(i<0){for(let k=rows.length-1;k>=0;k--)if(!day[rows[k].j].e){i=k;break}}if(i<0)return null;
+ let i=rows.findIndex(r=>!day[r.j].e&&r.m>=now-60);if(i<0){for(let k=rows.length-1;k>=0;k--)if(!day[rows[k].j].e){i=k;break}}if(i<0)return null;
  const r=rows[i],prev=i?rows[i-1].m:r.m-180,left=r.m-now,pct=Math.max(0,Math.min(100,(now-prev)/Math.max(1,r.m-prev)*100));
  const hm2=v=>{v=Math.abs(v);const h=Math.floor(v/60),m=v%60;return(h?h+' h ':'')+(m||!h?m+' min':'')};
  return{j:r.j,pct,txt:left>5?'za '+hm2(left):left>=-5?'teď':hm2(left)+' po čase',late:left<-5}}
