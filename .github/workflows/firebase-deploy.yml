@@ -1,0 +1,39 @@
+# Automatické nasazení na Firebase (hubnuti-91140) po každém pushnutí na main.
+# Potřebuje secret FIREBASE_SERVICE_ACCOUNT_HUBNUTI_91140 (JSON klíč service accountu).
+# Nasazuje vše, co je ve firebase.json: hosting, a jakmile přibudou, i pravidla
+# (firestore.rules, storage.rules) a Cloud Functions.
+name: Nasazení na Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Klíč service accountu
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT_HUBNUTI_91140 }}' > "$RUNNER_TEMP/sa.json"
+
+      - name: Deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: firebase deploy --project hubnuti-91140 --non-interactive --force
+
+      - name: Úklid klíče
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
