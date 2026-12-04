@@ -37,7 +37,7 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{background:#111;color:#fff;margin:0 calc(-1*env(safe-area-inset-right)) 0 calc(-1*env(safe-area-inset-left));padding:calc(env(safe-area-inset-top) + 6px) max(18px,calc((100% - 604px)/2)) 12px}
+.top{position:sticky;top:0;z-index:6;background:#111;color:#fff;margin:0 calc(-1*env(safe-area-inset-right)) 0 calc(-1*env(safe-area-inset-left));padding:calc(env(safe-area-inset-top) + 6px) max(18px,calc((100% - 604px)/2)) 12px}
 .top-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .top h1{font-size:clamp(22px,7.5vw,30px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-row>div:last-child{flex:none}
@@ -85,7 +85,8 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .meal ul{margin:6px 0 8px;padding:0;list-style:none;font-size:14px;color:var(--mut)}
 .meal li{display:inline}.meal li+li::before{content:" · "}
 .meal.done h3{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
-.meal{cursor:pointer;scroll-margin-top:12px}
+.meal{cursor:pointer;scroll-margin-top:calc(var(--toph,0px) + 12px)}
+html{scroll-padding-top:var(--toph,0px)}
 .meal.cur{background:light-dark(#f6f5f2,#1a1a1a);margin:0 -18px;padding:16px 18px;border-top-color:transparent}
 .tl{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.tlb{flex:1;height:6px;background:light-dark(#e4e4e4,#333)}.tlb i{display:block;height:100%;background:var(--red)}
 .tl span{font-size:13px;font-weight:700;white-space:nowrap}.tl span.late{color:var(--red)}
@@ -201,12 +202,12 @@ input.in[type=time],input.in[type=date]{text-align:left}input.in::-webkit-date-a
 .x{border:0;background:none;color:var(--mut);min-width:44px;min-height:44px;font-size:20px}
 </style>
 <section class="view" id="v-vaha">
-  <div class="seg2" id="vMode" style="margin-top:14px"><button data-m="w" class="on">Váha</button><button data-m="p">Obvod pasu</button></div>
+  <div class="seg2" id="vMode" style="margin-top:14px"><button data-m="w" class="on">Hmotnost</button><button data-m="p">Obvod pasu</button></div>
   <div class="sec">
     <div class="stats">
       <div><div class="lbl">Teď</div><div class="big num" id="sNow">–</div></div>
       <div><div class="lbl" id="sL2">Tempo / týden</div><div class="big num" id="sRate">–</div></div>
-      <div><div class="lbl" id="sL3">Cíl kolem</div><div class="big num" id="sEta" style="font-size:20px">–</div></div>
+      <div><div class="lbl" id="sL3">Cíl kolem</div><div class="big" id="sEta" style="font-size:18px;line-height:1.1">–</div></div>
     </div>
     <div class="fig"><svg id="chart" role="img" aria-label="Vývoj"></svg></div>
   </div>
@@ -239,7 +240,7 @@ textarea.in{min-height:90px;font-size:13px}
       <label>Pohlaví<select class="in" id="pSex"><option value="m">muž</option><option value="f">žena</option></select></label>
       <label>Věk<input class="in" type="number" id="pAge" inputmode="numeric"></label>
       <label>Výška (cm)<input class="in" type="number" id="pH" inputmode="numeric"></label>
-      <label>Cílová váha (kg)<input class="in" type="number" step="0.5" id="pGoal" inputmode="decimal"></label>
+      <label>Cílová hmotnost (kg)<input class="in" type="number" step="0.5" id="pGoal" inputmode="decimal"></label>
       <label class="w">Snídaně ve volný den<input class="in" type="time" id="pStart" step="900"></label>
       <label>Denní služba od<input class="in" type="time" id="pDay" step="900"></label>
       <label>Noční služba od<input class="in" type="time" id="pNight" step="900"></label>
@@ -265,7 +266,7 @@ textarea.in{min-height:90px;font-size:13px}
         <option value="0.5">doporučené – 0,5 kg/týden</option>
         <option value="0.75">rychlejší – 0,75 kg/týden</option></select></label>
     </form>
-    <p class="note">Výpočet: Mifflin-St Jeor × aktivita − deficit (7 700 kcal ≈ 1 kg tuku). Bílkoviny 1,8 g na kg aktuální váhy. Pokud váha 3 týdny stojí, uber 100–150 kcal. Vaření na 2 dny se projeví od dalšího nového týdne.</p>
+    <p class="note">Výpočet: Mifflin-St Jeor × aktivita − deficit (7 700 kcal ≈ 1 kg tuku). Bílkoviny 1,8 g na kg aktuální hmotnosti. Pokud hmotnost 3 týdny stojí, uber 100–150 kcal. Vaření na 2 dny se projeví od dalšího nového týdne.</p>
   </div>
   <div class="sec">
     <h3 style="font-size:20px">Oblíbená jídla</h3>
@@ -297,7 +298,7 @@ textarea.in{min-height:90px;font-size:13px}
   <button data-v="jidlo" class="on"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Jídlo</button>
   <button data-v="kal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendář</button>
   <button data-v="cvik"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Cvičení</button>
-  <button data-v="vaha"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg>Váha</button>
+  <button data-v="vaha"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg>Hmotnost</button>
   <button data-v="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 
@@ -375,8 +376,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.24';
+const VER='1.25';
 const CHANGELOG=[
+ ['1.25','prosinec 2026',['Hlavička zůstává nahoře na všech záložkách','Opravené přetékání „Cíl kolem“','Váha přejmenovaná na Hmotnost']],
  ['1.24','prosinec 2026',['Černá hlavička až pod systémový čas, bez bílé mezery nahoře']],
  ['1.23','prosinec 2026',['Nový nadpis: Hubnu a ty?','Nadpis vždy na jednom řádku, váha vpravo nepřetéká']],
  ['1.22','prosinec 2026',['Trvanlivost potravin: v nákupu je označené, co zamrazit','Den předem připomínka: večer přendej z mrazáku do lednice','Maso a ryby se plánují spíš na začátek nákupního týdne','Volitelný doplňkový nákup čerstvého v Profilu']],
@@ -809,7 +811,7 @@ function renderVaha(){const $=id=>document.getElementById(id),s=ser();
   $('sNow').textContent=fmt(now,1);$('sL2').textContent='Tempo / týden';$('sL3').textContent='Cíl kolem';
   $('sRate').textContent=tr==null?'–':(tr>=0?'−':'+')+fmt(Math.abs(tr),1);
   let eta;const rate=tr&&tr>0.05?tr:S.p.tempo;if(now>S.p.goal){const d=new Date();d.setDate(d.getDate()+Math.round((now-S.p.goal)/rate*7));eta=d.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'})}else eta='splněno';
-  $('sEta').textContent=eta;$('sEta').style.fontSize='20px';
+  $('sEta').textContent=eta;$('sEta').style.fontSize='18px';
   $('wHint').textContent='Nový záznam (ideálně ráno nalačno)';$('wV').placeholder='kg';$('wV').step='0.1'}
  else{const now=s.at(-1),first=s[0];
   $('sNow').textContent=now?fmt(now.v)+' cm':'–';$('sL2').textContent='Od začátku';$('sL3').textContent='Zdravý cíl';
@@ -837,7 +839,7 @@ const ro=new ResizeObserver(drawChart);ro.observe(svg);
 document.getElementById('wD').value=today();
 document.getElementById('vMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;vm=b.dataset.m;renderVaha()};
 document.getElementById('fW').onsubmit=e=>{e.preventDefault();const d=document.getElementById('wD').value,v=parseFloat(String(document.getElementById('wV').value).replace(',','.'));
- if(vm==='w'){if(!d||!(v>30&&v<300))return toast('Zadej platnou váhu');S.wl=S.wl.filter(x=>x.d!==d);S.wl.push({d,w:Math.round(v*10)/10})}
+ if(vm==='w'){if(!d||!(v>30&&v<300))return toast('Zadej platnou hmotnost');S.wl=S.wl.filter(x=>x.d!==d);S.wl.push({d,w:Math.round(v*10)/10})}
  else{if(!d||!(v>40&&v<200))return toast('Zadej platný obvod v cm');S.wa=S.wa.filter(x=>x.d!==d);S.wa.push({d,v:Math.round(v*2)/2})}
  save();document.getElementById('wV').value='';renderAll();toast('Uloženo')};
 document.getElementById('log').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(vm==='w')S.wl=S.wl.filter(x=>x.d!==b.dataset.del);else S.wa=S.wa.filter(x=>x.d!==b.dataset.del);save();renderAll()};
@@ -872,8 +874,8 @@ document.getElementById('bNews').onclick=showNews;document.getElementById('nwClo
 
 // ---------- navigace ----------
 // výška spodní lišty → dok s dny a vodou na ni přesně dosedne
-{const tb=document.getElementById('tabs'),dk=document.querySelector('.dock'),r=document.documentElement.style,set=()=>{r.setProperty('--tabh',tb.offsetHeight+'px');if(dk.offsetHeight)r.setProperty('--dockh',dk.offsetHeight+'px')};set();new ResizeObserver(set).observe(tb);new ResizeObserver(set).observe(dk)}
-const TT={jidlo:'Hubnu a ty?',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Váha',profil:'Profil'};
+{const tb=document.getElementById('tabs'),dk=document.querySelector('.dock'),tp=document.querySelector('.top'),r=document.documentElement.style,set=()=>{r.setProperty('--tabh',tb.offsetHeight+'px');r.setProperty('--toph',tp.offsetHeight+'px');if(dk.offsetHeight)r.setProperty('--dockh',dk.offsetHeight+'px')};set();new ResizeObserver(set).observe(tb);new ResizeObserver(set).observe(dk);new ResizeObserver(set).observe(tp)}
+const TT={jidlo:'Hubnu a ty?',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Hmotnost',profil:'Profil'};
 function tab(v){S.tab=v;saveLocal();document.body.classList.toggle('vj',v==='jidlo');if(v==='kal')renderCal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){if(ensureWindow()||selDay!==TODAY){selDay=TODAY;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
 function scrollCur(){const c=document.querySelector('#meals .meal.cur');if(c)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'start'}),60)}
