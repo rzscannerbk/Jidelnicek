@@ -106,7 +106,7 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .seg3 button,.seg2 button{min-height:44px;border:2px solid var(--ink);background:var(--bg);font-weight:700;font-size:14px}
 .seg3 button.on,.seg2 button.on{background:var(--ink);color:var(--bg)}
 .dock{position:fixed;left:0;right:0;bottom:calc(var(--tabh,60px) - 2px);z-index:4;background:var(--bg);border-top:2px solid var(--ink);display:none;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
-body.vj .dock{display:block}body.vj main{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+body.vj .dock{display:block}body.vj main{padding-bottom:calc(var(--tabh,60px) + var(--dockh,130px) + 16px)}
 .water{padding:6px 0;max-width:604px;margin:0 auto}
 .dock .days{max-width:604px;margin:0 auto;padding:6px 0;border-top:1px solid var(--line)}
 .dock .days button{min-height:44px;position:relative}
@@ -136,7 +136,7 @@ body.vj .dock{display:block}body.vj main{padding-bottom:calc(200px + env(safe-ar
   <div id="meals"></div>
   <div class="sec row">
     <button class="btn p" id="bShop">Nákupní seznam</button>
-    <button class="btn" id="bNewWeek">Nový týden</button>
+    <button class="btn" id="bNewWeek">Nový jídelníček</button>
   </div>
   <p class="note">Hodnoty kalorií a bílkovin jsou orientační (průměrné nutriční tabulky). Porce se automaticky přepočítávají na tvůj denní cíl. Časy se řídí službou dne (denní, noční, volno); začátky služeb a čas snídaně ve volnu nastavíš v Profilu.</p>
 </section>
@@ -305,7 +305,7 @@ textarea.in{min-height:90px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:700;z-index:20;display:none}
 </style>
 <div class="sheet" id="shSheet" role="dialog" aria-label="Nákupní seznam">
-  <div class="hd"><h2 style="font-size:24px">Nákup na týden</h2><button class="x" id="shClose" aria-label="Zavřít">✕</button></div>
+  <div class="hd"><h2 style="font-size:24px">Nákup na 7 dní</h2><button class="x" id="shClose" aria-label="Zavřít">✕</button></div>
   <div class="bd"><ul class="shop" id="shop"></ul><div class="row" style="padding:14px 0"><button class="btn p" id="shCopy">Zkopírovat seznam</button></div></div>
 </div>
 <div class="sheet" id="plSheet" role="dialog" aria-label="Trénink">
@@ -339,8 +339,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.16';
+const VER='1.17';
 const CHANGELOG=[
+ ['1.17','prosinec 2026',['Dnešek je v řadě dnů vždy uprostřed (3 dny zpět, 3 dopředu)','Nový jídelníček a nákupní seznam počítají od dneška na 7 dní','Krevety vyřazeny z jídelníčku','Tlačítka pod jídly už nezalézají pod spodní lištu']],
  ['1.16','prosinec 2026',['Aktuální jídlo má podbarvenou kartu a časovou osu, za jak dlouho jíst','Ťuknutím na Jídlo se posuneš rovnou na aktuální jídlo','Mezi dny a ikonami už nic neprosvítá']],
  ['1.15','prosinec 2026',['Řada dnů je dole mezi pitným režimem a ikonami, palcem na dosah']],
  ['1.14','prosinec 2026',['Nový nadpis: Hubnu do plavek']],
@@ -401,7 +402,7 @@ const MEALS=[
 {t:'o',n:'Těstovinový salát s tuňákem',k:560,b:40,i:[['celozrnné těstoviny',80,'g'],['tuňák ve vlastní šťávě',130,'g'],['cherry rajčata',150,'g'],['bílý jogurt',60,'g']]},
 {t:'o',n:'Kuskus s kuřetem a pečenou zeleninou',k:590,b:46,i:[['kuřecí prsa',140,'g'],['kuskus',70,'g'],['cuketa',0.5,'ks'],['paprika',1,'ks'],['olivový olej',5,'ml']]},
 {t:'o',n:'Gnocchi se špenátem a kuřetem',k:600,b:42,i:[['gnocchi',200,'g'],['kuřecí prsa',120,'g'],['špenát',100,'g'],['smetana na vaření 12 %',40,'ml']]},
-{t:'v',n:'Krevety se zeleninou z woku',k:400,b:40,i:[['krevety loupané (mražené)',180,'g'],['mražená wok zelenina',300,'g'],['sójová omáčka',15,'ml'],['rýžové nudle',30,'g']]},
+{t:'v',off:1,n:'Krevety se zeleninou z woku',k:400,b:40,i:[['krevety loupané (mražené)',180,'g'],['mražená wok zelenina',300,'g'],['sójová omáčka',15,'ml'],['rýžové nudle',30,'g']]},
 {t:'v',n:'Caesar salát s kuřetem (lehký dresink)',k:450,b:44,i:[['kuřecí prsa',140,'g'],['římský salát',1,'ks'],['parmazán',15,'g'],['bílý jogurt',60,'g'],['celozrnný toastový chléb',1,'ks']]},
 {t:'v',n:'Cuketa plněná krůtím masem',k:420,b:40,i:[['cuketa',1,'ks'],['krůtí mleté',140,'g'],['drcená rajčata',100,'g'],['mozzarella light',30,'g']]},
 {t:'v',n:'Kuřecí fajitas',k:440,b:40,i:[['kuřecí prsa',130,'g'],['celozrnné tortilly',1,'ks'],['paprika',1,'ks'],['cibule',0.5,'ks'],['bílý jogurt',50,'g']]},
@@ -517,20 +518,35 @@ function calc(){const p=S.p,w=curW();
 const toast=(t,undo)=>{const e=document.getElementById('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Zpět';b.onclick=()=>{undo();e.style.display='none'};e.appendChild(b)}e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',undo?5000:1800)};
 const scaleFor=(m,share)=>Math.min(1.5,Math.max(.7,Math.round(calc().kcal*share/m.k*20)/20));
 // oblíbená se počítají napůl, takže se nabízí zhruba 2× častěji; „nechci“ se vynechají
-function pick(type,used,not){let c=MEALS.map((m,i)=>[m,i]).filter(([m,i])=>m.t===type&&i!==not);
+function pick(type,used,not){let c=MEALS.map((m,i)=>[m,i]).filter(([m,i])=>m.t===type&&i!==not&&!m.off);
  const nb=c.filter(([m])=>!S.ban.includes(m.n));if(nb.length)c=nb;
  const eff=([m,i])=>(used[i]||0)/(S.fav.includes(m.n)?2:1);
  const min=Math.min(...c.map(eff));const pool=c.filter(x=>eff(x)===min);return pool[Math.floor(Math.random()*pool.length)][1]}
-// vaření na 2 dny: dvojice dnů Po+Út, St+Čt, Pá+So; c:2 = uvař dvě porce, c:1 = z krabičky
-function newWeek(){const used={};const days=[];const ck=S.p.cook||'';
- for(let d=0;d<7;d++){const prev=days[d-1];
-  days.push(SLOTS.map(([,t,sh],j)=>{
-   if(prev&&d%2===1&&(t==='o'||t==='v')&&ck.includes(t)){const p=prev[j];p.c=2;return{i:p.i,s:p.s,e:false,c:1}}
-   const i=pick(t,used,-1);used[i]=(used[i]||0)+1;return{i,s:scaleFor(MEALS[i],sh),e:false}}))}
- S.plan={start:ds(monday(new Date())),days};save()}
-if(!S.plan||S.plan.start!==ds(monday(new Date())))newWeek();
-let selDay=(new Date().getDay()+6)%7;
-const dateOf=d=>{const x=pd(S.plan.start);x.setDate(x.getDate()+d);return ds(x)};
+// jídelníček je posuvné okno: start = dnes−3, 10 dnů (zobrazeno 7 s dneškem uprostřed, nákup na dnes až +6)
+// vaření na 2 dny: dvojice podle data (sudý den uvař 2 porce, lichý z krabičky); c:2 = uvař, c:1 = z krabičky
+const WIN=10,TODAY=3;
+const addD=(s,n)=>{const x=pd(s);x.setDate(x.getDate()+n);return ds(x)};
+const winStart=()=>addD(today(),-TODAY);
+const eDay=s=>Math.round(pd(s).getTime()/864e5);
+function genDay(date,used,prev){const ck=S.p.cook||'';
+ return SLOTS.map(([,t,sh],j)=>{
+  if(prev&&eDay(date)%2===1&&(t==='o'||t==='v')&&ck.includes(t)&&prev[j].c!==1){const p=prev[j];p.c=2;return{i:p.i,s:p.s,e:false,c:1}}
+  const i=pick(t,used,-1);used[i]=(used[i]||0)+1;return{i,s:scaleFor(MEALS[i],sh),e:false}})}
+// from = index, od kterého se dny vytvoří znovu (eaten jídla zůstanou)
+function syncWindow(from){const st=winStart(),old={};
+ if(S.plan&&S.plan.days){const os=S.plan.start;S.plan.days.forEach((d,k)=>old[addD(os,k)]=d)}
+ const days=[],used={};Object.values(old).flat().forEach(x=>used[x.i]=(used[x.i]||0)+1);
+ for(let k=0;k<WIN;k++){const date=addD(st,k),o=old[date];
+  if(o&&(from==null||k<from)){days.push(o);continue}
+  const nd=genDay(date,used,days[k-1]||old[addD(date,-1)]);if(o)o.forEach((x,j)=>{if(x.e)nd[j]=x});days.push(nd)}
+ S.plan={start:st,days};
+ days.forEach((d,k)=>d.forEach((x,j)=>{if(MEALS[x.i].off)swapAt(k,j)}))}
+function newWeek(){syncWindow(TODAY);save()}
+function ensureWindow(){if(!S.plan||S.plan.start!==winStart()||S.plan.days.length!==WIN||S.plan.days.flat().some(x=>MEALS[x.i].off)){syncWindow();save();return true}return false}
+let selDay=TODAY;
+ensureWindow();
+const dateOf=d=>addD(S.plan.start,d);
+const dvOf=d=>DV[(pd(dateOf(d)).getDay()+6)%7];
 const shiftOf=d=>S.shifts[dateOf(d)]||'V';
 const hm=s=>{const[h,m]=(s||'07:00').split(':').map(Number);return h*60+m};
 const tm=v=>{v=((v%1440)+1440)%1440;return Math.floor(v/60)+':'+pad(v%60)};
@@ -544,8 +560,8 @@ function curMeal(){if(dateOf(selDay)!==today())return null;const rows=dayRows(se
  const hm2=v=>{v=Math.abs(v);const h=Math.floor(v/60),m=v%60;return(h?h+' h ':'')+(m||!h?m+' min':'')};
  return{j:r.j,pct,txt:left>5?'za '+hm2(left):left>=-5?'teď':hm2(left)+' po čase',late:left<-5}}
 function qty(q,u,s){if(!u)return'';if(u==='ks'){const v=Math.round(q*s*2)/2;return fmt(v,v%1?1:0)+' ks'}return fmt(Math.round(q*s/5)*5)+' '+u}
-function renderDays(){const st=pd(S.plan.start),t=today();
- document.getElementById('days').innerHTML=DN.map((n,d)=>{const x=new Date(st);x.setDate(x.getDate()+d);
+function renderDays(){const t=today();
+ document.getElementById('days').innerHTML=Array.from({length:7},(_,d)=>{const x=pd(dateOf(d)),n=DN[(x.getDay()+6)%7];
   return`<button data-d="${d}" class="${d===selDay?'on':''} ${ds(x)===t?'today':''}">${n}<small>${x.getDate()}.${x.getMonth()+1}.</small><b class="s${shiftOf(d)}" style="${shiftOf(d)==='V'?'visibility:hidden':''}">${shiftOf(d)}</b></button>`}).join('')}
 // pitný režim
 const wTarget=()=>Math.round(curW()*32/250)*250;
@@ -567,8 +583,8 @@ function renderMeals(){const day=S.plan.days[selDay],c=calc();let K=0,B=0,KE=0,B
   const two=x.c===2,box=x.c===1,f=S.fav.includes(m.n);
   return`<div class="meal ${x.e?'done':''} ${isC?'cur':''}" data-j="${j}"><div class="k num">${t}<small>${fmt(k)} kcal<br>${b} g bílk.</small></div><div>
    <div class="slot">${lab}${two?'<span class="badge">UVAŘ 2 PORCE</span>':''}${box?'<span class="badge o">Z KRABIČKY</span>':''}</div><h3>${m.n}</h3>${isC?`<div class="tl"><div class="tlb"><i style="width:${cur.pct}%"></i></div><span class="${cur.late?'late':''}">${cur.txt}</span></div>`:''}
-   ${box?`<div class="box">Uvařeno ${DV[selDay-1]} · jen ohřát, asi 3 minuty.</div>`:`<ul>${m.i.map(([n,q,u])=>`<li>${n}${u?' '+qty(q,u,x.s*(two?2:1)):''}</li>`).join('')}</ul>`}
-   ${two?`<div class="box">Druhou porci hned po uvaření do krabičky a do lednice. Sníš ji ${DV[selDay+1]}.</div>`:''}
+   ${box?`<div class="box">Uvařeno ${dvOf(selDay-1)} · jen ohřát, asi 3 minuty.</div>`:`<ul>${m.i.map(([n,q,u])=>`<li>${n}${u?' '+qty(q,u,x.s*(two?2:1)):''}</li>`).join('')}</ul>`}
+   ${two?`<div class="box">Druhou porci hned po uvaření do krabičky a do lednice. Sníš ji ${dvOf(selDay+1)}.</div>`:''}
    ${box?'':prepHtml(m.n,j)}
    <div class="row"><button class="btn s" data-eat="${j}">${x.e?'Zrušit':'Snědeno'}</button><button class="btn s" data-swap="${j}">Vyměnit</button><button class="btn s ic ${f?'r':''}" data-fav="${j}" aria-label="${f?'Odebrat z oblíbených':'Přidat do oblíbených'}">${HEART}</button><button class="btn s ic" data-ban="${j}" aria-label="Nechci, už nenabízet">${BAN}</button></div></div></div>`}).join('');
  document.getElementById('dK').textContent=fmt(KE);document.getElementById('dB').textContent=fmt(BE)+' g';
@@ -599,8 +615,8 @@ document.getElementById('meals').onclick=e=>{const b=e.target.closest('button');
   save();renderMeals();renderFavs();
   toast(n.split(' ').slice(0,2).join(' ')+'… se už nebude nabízet',()=>{const o=JSON.parse(snap);S.plan=o.plan;S.ban=o.ban;S.fav=o.fav;save();renderMeals();renderFavs()});return}
  save();renderMeals()};
-document.getElementById('bNewWeek').onclick=()=>{const b=document.getElementById('bNewWeek');if(b.dataset.c){delete b.dataset.c;b.textContent='Nový týden';newWeek();renderJidlo();toast('Nový jídelníček je hotový')}else{b.dataset.c=1;b.textContent='Opravdu přegenerovat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Nový týden'},3000)}};
-function shopList(){const m={};S.plan.days.flat().forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
+document.getElementById('bNewWeek').onclick=()=>{const b=document.getElementById('bNewWeek');if(b.dataset.c){delete b.dataset.c;b.textContent='Nový jídelníček';newWeek();renderJidlo();toast('Nový jídelníček od dneška je hotový')}else{b.dataset.c=1;b.textContent='Opravdu přegenerovat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Nový jídelníček'},3000)}};
+function shopList(){const m={};S.plan.days.slice(TODAY).flat().forEach(x=>MEALS[x.i].i.forEach(([n,q,u])=>{if(!u)return;const k=n+'|'+u;m[k]=(m[k]||0)+q*x.s}));
  return Object.entries(m).sort().map(([k,v])=>{const[n,u]=k.split('|');return[n,u==='ks'?fmt(Math.ceil(v*2)/2,(Math.ceil(v*2)/2)%1?1:0)+' ks':(v>=1000?fmt(v/1000,1)+(u==='g'?' kg':' l'):fmt(Math.ceil(v/10)*10)+' '+u)]})}
 document.getElementById('bShop').onclick=()=>{document.getElementById('shop').innerHTML=shopList().map(([n,q])=>`<li><span>${n}</span><b class="num">${q}</b></li>`).join('');document.getElementById('shSheet').classList.add('on')};
 document.getElementById('shClose').onclick=()=>document.getElementById('shSheet').classList.remove('on');
@@ -735,7 +751,7 @@ document.getElementById('bExp').onclick=()=>copy(JSON.stringify(S));
 document.getElementById('bImp').onclick=()=>{const t=document.getElementById('impTxt');if(t.style.display==='none'){t.style.display='block';t.focus();return}
  try{const n=JSON.parse(t.value);if(!n.p||!Array.isArray(n.wl))throw 0;const uid=S.uid;S=norm(n);S.uid=uid;save();t.value='';t.style.display='none';renderAll();toast('Obnoveno')}catch(e){toast('Záloha není platná')}};
 document.getElementById('bReset').onclick=()=>{const b=document.getElementById('bReset');if(!b.dataset.c){b.dataset.c=1;b.textContent='Opravdu smazat?';setTimeout(()=>{delete b.dataset.c;b.textContent='Smazat vše'},3000);return}
- const uid=S.uid;S=norm(null);S.uid=uid;newWeek();renderAll();toast('Smazáno')};
+ const uid=S.uid;S=norm(null);S.uid=uid;syncWindow();save();selDay=TODAY;renderAll();toast('Smazáno')};
 // účet a synchronizace
 let USER=null,SYNC='';
 function renderAcc(){document.getElementById('acc').textContent=USER?`Přihlášen ${USER.email}. ${SYNC?'Stav: '+SYNC+'.':''}`:'Nepřihlášeno, data jsou jen v tomto telefonu.';
@@ -749,12 +765,12 @@ document.getElementById('bNews').onclick=showNews;document.getElementById('nwClo
 
 // ---------- navigace ----------
 // výška spodní lišty → dok s dny a vodou na ni přesně dosedne
-{const tb=document.getElementById('tabs'),set=()=>document.documentElement.style.setProperty('--tabh',tb.offsetHeight+'px');set();new ResizeObserver(set).observe(tb)}
+{const tb=document.getElementById('tabs'),dk=document.querySelector('.dock'),r=document.documentElement.style,set=()=>{r.setProperty('--tabh',tb.offsetHeight+'px');if(dk.offsetHeight)r.setProperty('--dockh',dk.offsetHeight+'px')};set();new ResizeObserver(set).observe(tb);new ResizeObserver(set).observe(dk)}
 const TT={jidlo:'Hubnu do plavek',kal:'Kalendář služeb',cvik:'Cvičení',vaha:'Váha',profil:'Profil'};
 function tab(v){S.tab=v;saveLocal();document.body.classList.toggle('vj',v==='jidlo');if(v==='kal')renderCal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
-document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){const t=(new Date().getDay()+6)%7;if(selDay!==t){selDay=t;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){if(ensureWindow()||selDay!==TODAY){selDay=TODAY;renderJidlo()}tab('jidlo');scrollCur();return}tab(b.dataset.v)};
 function scrollCur(){const c=document.querySelector('#meals .meal.cur');if(c)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'start'}),60)}
-setInterval(()=>{if(S.tab==='jidlo'&&dateOf(selDay)===today())renderMeals()},60000);
+setInterval(()=>{if(ensureWindow()){selDay=TODAY;renderJidlo()}else if(S.tab==='jidlo'&&dateOf(selDay)===today())renderMeals()},60000);
 function renderTop(){const start=sortedW()[0]?.w??S.p.w,now=curW(),g=S.p.goal,tot=Math.max(.1,start-g),lost=start-now;
  document.getElementById('tW').textContent=fmt(now,1)+' kg';document.getElementById('tGoal').textContent='cíl '+fmt(g,1)+' kg';
  document.getElementById('tBar').style.width=Math.max(0,Math.min(100,lost/tot*100))+'%';
@@ -776,7 +792,7 @@ setTimeout(()=>{if(!window.FBX&&$L('login').classList.contains('on'))loginScreen
 window.HUB={
  ver:VER,
  get:()=>S,
- apply(n){const uid=S.uid,tab0=S.tab;S=norm(n);S.uid=uid;S.tab=tab0;saveLocal();if(!S.plan||S.plan.start!==ds(monday(new Date())))newWeek();selDay=Math.min(selDay,6);renderAll()},
+ apply(n){const uid=S.uid,tab0=S.tab;S=norm(n);S.uid=uid;S.tab=tab0;saveLocal();ensureWindow();renderAll()},
  auth(u){USER=u;if(u){const was=S.uid;S.uid=u.uid;saveLocal();$L('login').classList.remove('on');if(!was)newsAfterLogin()}else{S.uid=null;saveLocal();loginScreen('Přihlas se, data se pak ukládají do tvého účtu a máš je i na jiném zařízení.',true)}renderAcc()},
  status(t){SYNC=t;renderAcc()},
  loginError(e){$L('loginErr').textContent='Přihlášení se nepovedlo ('+(e.code||e.message)+').'}
