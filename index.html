@@ -23,7 +23,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body{font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:max(0px,calc(env(safe-area-inset-top) - 10px)) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -35,9 +35,9 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{max-width:640px;margin:0 auto;padding:18px 18px 10px;border-bottom:4px solid var(--ink)}
+.top{max-width:640px;margin:0 auto;padding:max(0px,calc(18px - env(safe-area-inset-top))) 18px 10px;border-bottom:4px solid var(--ink)}
 .top-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.top h1{font-size:30px}
+.top h1{font-size:30px;line-height:1}
 .top small{color:var(--mut);font-size:13px}
 .ver{font:600 13px Archivo,sans-serif;color:var(--mut);margin-top:4px}
 .bar{height:8px;background:var(--soft);margin-top:10px;position:relative}
@@ -69,6 +69,8 @@ main{max-width:640px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inse
 .days button small{font-weight:400;font-size:11px;color:var(--mut)}
 .days button.on{background:var(--ink);color:var(--bg)}.days button.on small{color:inherit;opacity:.7}
 .days button.today{box-shadow:inset 0 -4px 0 var(--red)}
+@keyframes sl{from{transform:translateX(24px);opacity:.3}}@keyframes sr{from{transform:translateX(-24px);opacity:.3}}
+#meals.sl{animation:sl .2s ease-out}#meals.sr{animation:sr .2s ease-out}
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
 .big{font-stretch:112%;font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1}
 .meter{height:6px;background:var(--soft);margin-top:6px}.meter i{display:block;height:100%;background:var(--ink)}
@@ -307,8 +309,9 @@ textarea.in{min-height:90px;font-size:13px}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.10';
+const VER='1.11';
 const CHANGELOG=[
+ ['1.11','prosinec 2026',['Přejetím prstem doleva a doprava se přepínají dny','Ťuknutím na Jídlo se vrátíš na dnešní den','Nadpis je posunutý těsně pod systémovou lištu']],
  ['1.10','prosinec 2026',['Přihlášení přes Google, data se ukládají do účtu a fungují i offline','Jídla podle služby: denní, noční nebo volno a časy se přizpůsobí','Vaření na 2 dny: druhá porce do krabičky na další den (Profil)','Oblíbená jídla se nabízí častěji, „Nechci“ vůbec','Obvod pasu v záložce Váha','Pitný režim s denním cílem','Přehled změn (toto okno)']],
  ['1.00','4. 12. 2026',['Týdenní jídelníček z 53 jídel s přepočtem porcí','Časy jídel a postup přípravy u každého jídla','Nákupní seznam na týden','Domácí cvičení: 3 tréninky, 3 úrovně, přehrávač s odpočtem','Záznam váhy s grafem a odhadem cíle']]
 ];
@@ -537,6 +540,12 @@ function renderMeals(){const day=S.plan.days[selDay],c=calc();let K=0,B=0,KE=0,B
  document.getElementById('dKt').textContent=`plán ${fmt(K)} z cíle ${fmt(c.kcal)} kcal`;document.getElementById('dBt').textContent=`plán ${B} z cíle ${c.prot} g`;
  document.getElementById('dKm').style.width=Math.min(100,KE/c.kcal*100)+'%';document.getElementById('dBm').style.width=Math.min(100,BE/c.prot*100)+'%'}
 function renderJidlo(){renderDays();renderShift();renderWater();renderMeals()}
+// přejetí prstem doleva/doprava = další/předchozí den
+{let x0=null,y0=0;const v=document.getElementById('v-jidlo');
+ v.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('.glasses')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ v.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+  if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.6)return;const n=selDay+(dx<0?1:-1);if(n<0||n>6)return;
+  selDay=n;renderJidlo();const m=document.getElementById('meals');m.classList.remove('sl','sr');void m.offsetWidth;m.classList.add(dx<0?'sl':'sr')},{passive:true})}
 document.getElementById('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;selDay=+b.dataset.d;renderJidlo()};
 // výměna jídla včetně druhého dne u vaření na 2 dny
 function swapAt(d,j){const days=S.plan.days,x=days[d][j],used={};days.flat().forEach(y=>used[y.i]=(used[y.i]||0)+1);
@@ -683,7 +692,7 @@ document.getElementById('bNews').onclick=showNews;document.getElementById('nwClo
 // ---------- navigace ----------
 const TT={jidlo:'Jídelníček',cvik:'Cvičení',vaha:'Váha',profil:'Profil'};
 function tab(v){S.tab=v;saveLocal();document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('tTitle').textContent=TT[v];window.scrollTo(0,0);if(v==='vaha')drawChart()}
-document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)};
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='jidlo'){const t=(new Date().getDay()+6)%7;if(selDay!==t){selDay=t;renderJidlo()}}tab(b.dataset.v)};
 function renderTop(){const start=sortedW()[0]?.w??S.p.w,now=curW(),g=S.p.goal,tot=Math.max(.1,start-g),lost=start-now;
  document.getElementById('tW').textContent=fmt(now,1)+' kg';document.getElementById('tGoal').textContent='cíl '+fmt(g,1)+' kg';
  document.getElementById('tBar').style.width=Math.max(0,Math.min(100,lost/tot*100))+'%';
