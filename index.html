@@ -382,6 +382,26 @@ textarea.in{min-height:90px;font-size:13px}
   <div class="pbar"><i id="plBar"></i></div>
   <div class="bd pl" id="plBody"></div>
 </div>
+<div class="sheet" id="obSheet" role="dialog" aria-label="Vítej">
+  <div class="hd"><h2 style="font-size:26px">Vítej!</h2></div>
+  <div class="bd">
+    <p class="note" style="margin-top:0">Než začneš, vyplň pár údajů. Podle nich aplikace spočítá denní kalorie, bílkoviny a velikost porcí.</p>
+    <form class="form" id="fOb">
+      <label>Pohlaví<select class="in" id="oSex"><option value="">vyber</option><option value="m">muž</option><option value="f">žena</option></select></label>
+      <label>Věk<input class="in" type="number" id="oAge" inputmode="numeric" placeholder="roky"></label>
+      <label>Výška (cm)<input class="in" type="number" id="oH" inputmode="numeric" placeholder="cm"></label>
+      <label>Hmotnost teď (kg)<input class="in" type="number" step="0.1" id="oW" inputmode="decimal" placeholder="kg"></label>
+      <label class="w">Cílová hmotnost (kg)<input class="in" type="number" step="0.5" id="oGoal" inputmode="decimal" placeholder="kg"></label>
+      <label class="w">Aktivita mimo cvičení<select class="in" id="oAct">
+        <option value="1.35">sedavá (kancelář, auto)</option>
+        <option value="1.5" selected>lehká (částečně v chůzi)</option>
+        <option value="1.65">střední (hodně chůze, fyzická práce)</option>
+        <option value="1.8">vysoká (těžká fyzická práce)</option></select></label>
+    </form>
+    <p class="note">Časy jídel, služby, nákupní den a další nastavíš kdykoli v Profilu.</p>
+    <div class="row" style="padding:10px 0 20px"><button class="btn p" id="obGo">Začít</button></div>
+  </div>
+</div>
 <div class="sheet" id="hzSheet" role="dialog" aria-label="Zkratka pro Apple Zdraví">
   <div class="hd"><h2 style="font-size:24px">Zkratka Zdraví</h2><button class="x" id="hzClose" aria-label="Zavřít">✕</button></div>
   <div class="bd" id="hzBody"></div>
@@ -428,8 +448,9 @@ body.vj .toast{bottom:calc(190px + env(safe-area-inset-bottom))}
 <script>
 {
 // verze – drž stejnou jako VERZE v sw.js
-const VER='1.39';
+const VER='1.40';
 const CHANGELOG=[
+ ['1.40','prosinec 2026',['Nový účet začíná načisto s úvodním vyplněním profilu (pohlaví, věk, výška, hmotnost, cíl)','Oprava: přihlášení jiným účtem už nepřebírá údaje předchozího uživatele']],
  ['1.39','prosinec 2026',['V Profilu je QR kód a tlačítko pro sdílení aplikace']],
  ['1.38','prosinec 2026',['Pitný režim se ukazuje jen u dnešního dne']],
  ['1.37','prosinec 2026',['Pod každým obchodem odhad ceny nákupu, u položky kolik balení a za kolik','Nahoře součet všech akčních položek']],
@@ -613,8 +634,10 @@ const today=()=>ds(new Date());
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const fmt=(n,d=0)=>n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
 // u = čas poslední změny (synchronizace), uid = přihlášený účet
-function norm(n){n=n||{};const d={p:{sex:'m',age:46,h:181,w:88,goal:75,act:1.5,tempo:0.5,start:'07:00',dayS:'06:00',nightS:'18:00',cook:'',shopDay:5,shop2:''},wl:[{d:today(),w:88}],wa:[],plan:null,wo:[],lvl:0,tab:'jidlo',shifts:{},fav:[],ban:[],water:{},seen:null,u:0,uid:null,bf:[],hk:'',hs:''};
- const o=Object.assign({},d,n);o.p=Object.assign({},d.p,n.p||{});for(const k of['wl','wa','wo','fav','ban','bf'])if(!Array.isArray(o[k]))o[k]=d[k];for(const k of['shifts','water'])if(!o[k]||typeof o[k]!=='object')o[k]={};return o}
+function norm(n){n=n||{};const d={p:{sex:'m',age:46,h:181,w:88,goal:75,act:1.5,tempo:0.5,start:'07:00',dayS:'06:00',nightS:'18:00',cook:'',shopDay:5,shop2:''},wl:[],wa:[],plan:null,wo:[],lvl:0,tab:'jidlo',shifts:{},fav:[],ban:[],water:{},seen:null,u:0,uid:null,bf:[],hk:'',hs:''};
+ const o=Object.assign({},d,n);o.p=Object.assign({},d.p,n.p||{});
+ // starší data: profil bereme za vyplněný, pokud už aplikace něco zaznamenala (voda, služby, tréninky, oblíbené)
+ if(o.p.set===undefined)o.p.set=!!(n.p&&(Object.keys(n.water||{}).length||Object.keys(n.shifts||{}).length||(n.wo||[]).length||(n.fav||[]).length||(n.wa||[]).length));for(const k of['wl','wa','wo','fav','ban','bf'])if(!Array.isArray(o[k]))o[k]=d[k];for(const k of['shifts','water'])if(!o[k]||typeof o[k]!=='object')o[k]={};return o}
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=norm(S);
@@ -992,6 +1015,14 @@ function showHz(){const b=document.getElementById('hzBody');
  const c=(id,t)=>{const e=document.getElementById(id);if(e)e.onclick=()=>copy(t)};c('hzCJ',HZ_JSON);c('hzCU',hzUrl());
  document.getElementById('hzSheet').classList.add('on')}
 document.getElementById('bHz').onclick=showHz;
+// úvodní vyplnění profilu (nový účet)
+function checkOb(){const sh=document.getElementById('obSheet');if(USER&&!S.p.set){if(!sh.classList.contains('on')){for(const id of['oSex','oAge','oH','oW','oGoal'])document.getElementById(id).value='';document.getElementById('oAct').value='1.5'}sh.classList.add('on')}else sh.classList.remove('on')}
+document.getElementById('obGo').onclick=()=>{const v=id=>document.getElementById(id).value,n=id=>parseFloat(String(v(id)).replace(',','.'));
+ const sex=v('oSex'),age=n('oAge'),h=n('oH'),w=n('oW'),goal=n('oGoal');
+ if(!sex)return toast('Vyber pohlaví');if(!(age>=15&&age<=99))return toast('Zadej věk');if(!(h>=120&&h<=230))return toast('Zadej výšku v cm');
+ if(!(w>=35&&w<=300))return toast('Zadej hmotnost v kg');if(!(goal>=35&&goal<=300))return toast('Zadej cílovou hmotnost');
+ Object.assign(S.p,{sex,age:Math.round(age),h:Math.round(h),w:Math.round(w*10)/10,goal:Math.round(goal*2)/2,act:+v('oAct'),set:true});
+ S.wl=[{d:today(),w:Math.round(w*10)/10}];save();renderAll();checkOb();toast('Hotovo, můžeš začít')};
 document.getElementById('bShare').onclick=()=>{const u='https://hubnuti-91140.web.app';if(navigator.share)navigator.share({title:'Hubnu! A ty?',text:'Jídelníček a cvičení na hubnutí',url:u}).catch(()=>{});else copy(u)};
 // spustí zkratku v aplikaci Zkratky; po návratu se data ukážou samy (živé napojení na Firestore)
 document.getElementById('bHzRun').onclick=()=>{if(!S.hs&&!localStorage.getItem('hubnuti.hzrun')){localStorage.setItem('hubnuti.hzrun','1');return showHz()}location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Hubnutí Zdraví')};document.getElementById('hzClose').onclick=()=>document.getElementById('hzSheet').classList.remove('on');
@@ -1079,11 +1110,14 @@ setTimeout(()=>{if(!window.FBX&&$L('login').classList.contains('on'))loginScreen
 window.HUB={
  ver:VER,
  get:()=>S,
- apply(n){const uid=S.uid,tab0=S.tab;S=norm(n);S.uid=uid;S.tab=tab0;saveLocal();ensureWindow();renderAll()},
+ apply(n){const uid=S.uid,tab0=S.tab;S=norm(n);S.uid=uid;S.tab=tab0;saveLocal();ensureWindow();renderAll();checkOb()},
+ // nový účet bez dat v cloudu: začít načisto (nepřenášet data předchozího uživatele zařízení)
+ reset(){const uid=S.uid;S=norm({});S.uid=uid;ensureWindow();save();renderAll();checkOb()},
  auth(u){USER=u;if(u){const was=S.uid;S.uid=u.uid;saveLocal();$L('login').classList.remove('on');if(!was)newsAfterLogin()}else{S.uid=null;saveLocal();loginScreen('Přihlas se, data se pak ukládají do tvého účtu a máš je i na jiném zařízení.',true)}renderAcc()},
  status(t){SYNC=t;renderAcc()},
  hk(){if(!S.hk&&S.uid){const a=new Uint8Array(24);crypto.getRandomValues(a);S.hk=[...a].map(x=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%56]).join('');save();renderHzSt()}return S.hk},
  inbox(d){hzApply(d)},
+ ob(){checkOb()},
  loginError(e){$L('loginErr').textContent='Přihlášení se nepovedlo ('+(e.code||e.message)+').'}
 };
 window.dispatchEvent(new Event('hubready'));
@@ -1136,11 +1170,11 @@ onAuthStateChanged(auth,user=>{
   unsub=onSnapshot(doc(db,'users',user.uid),{includeMetadataChanges:true},snap=>{
     if(snap.metadata.hasPendingWrites){H().status('ukládám…');return}
     const local=H().get();
-    if(!snap.exists()){if(first&&!snap.metadata.fromCache)write(local);}
+    if(!snap.exists()){if(first&&!snap.metadata.fromCache){if(fresh)H().reset();else write(local)}}
     else{const r=snap.data();
       if((first&&fresh)||(r.u||0)>(local.u||0)){try{H().apply(JSON.parse(r.json))}catch(e){}}
       else if((local.u||0)>(r.u||0))write(local);}
-    if(!snap.metadata.fromCache){first=false;inbox()}
+    if(!snap.metadata.fromCache){first=false;inbox();H().ob()}
     H().status(snap.metadata.fromCache?'offline, uloží se po připojení':'uloženo v účtu');
   },e=>H().status('chyba synchronizace ('+e.code+')'));
 });
