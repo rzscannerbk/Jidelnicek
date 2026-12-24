@@ -1,268 +1,181 @@
 {
- "u": "2026-12-17T18:58:00+01:00",
+ "u": "2026-12-24T18:55:00+01:00",
  "zdroj": "kupi.cz",
  "p": {
   "ovesné vločky": {
    "s": "Kaufland",
-   "c": "17,90 Kč",
+   "c": "19,90 Kč",
    "m": "500 g",
-   "n": "Ovesné vločky Emco",
-   "do": "2026-12-20"
+   "n": "Ovesné vločky Bonavita",
+   "do": "2026-12-27"
   },
   "bílý jogurt": {
-   "s": "Lidl",
-   "c": "54,90 Kč",
-   "m": "1 kg",
-   "n": "Bílý jogurt selský Hollandia",
-   "do": "2026-12-20"
+   "s": "Kaufland",
+   "c": "5,90 Kč",
+   "m": "150 g",
+   "n": "Bílý jogurt K-Jarmark",
+   "do": "2026-12-27"
   },
   "mléko polotučné": {
-   "s": "Billa",
-   "c": "10,90 Kč",
-   "m": "1 l",
-   "n": "Mléko trvanlivé Tatra 1,5 %",
-   "do": "2026-12-24"
-  },
-  "borůvky (i mražené)": {
    "s": "Kaufland",
-   "c": "44,90 Kč",
-   "m": "125 g",
-   "n": "Borůvky kanadské",
-   "do": "2026-12-20"
-  },
-  "vejce": {
-   "s": "Lidl",
-   "c": "44,90 Kč",
-   "m": "20 ks",
-   "n": "Vejce z podestýlky M",
-   "do": "2026-12-20"
+   "c": "9,90 Kč",
+   "m": "1 l",
+   "n": "Mléko trvanlivé Pragolaktos 1,5% (s aplikací)",
+   "do": "2026-12-27"
   },
   "šunka nejvyšší jakosti": {
-   "s": "Lidl",
+   "s": "Albert",
    "c": "19,90 Kč",
    "m": "100 g",
-   "n": "Šunka Řeznická nejvyšší jakosti Pikok",
-   "do": "2026-12-20"
-  },
-  "rajčata": {
-   "s": "Albert",
-   "c": "79,90 Kč",
-   "m": "1 kg",
-   "n": "Rajčata oválná",
-   "do": "2026-12-20"
+   "n": "Šunka vepřová Mistrovská nejvyšší jakosti Česká chuť",
+   "do": "2027-01-03"
   },
   "polotučný tvaroh": {
    "s": "Kaufland",
-   "c": "17,90 Kč",
+   "c": "19,90 Kč",
    "m": "250 g",
-   "n": "Tvaroh polotučný z Poděbrad Milko",
-   "do": "2026-12-20"
+   "n": "Tvaroh měkký K-Jarmark",
+   "do": "2026-12-27"
   },
   "jablka": {
-   "s": "Billa",
-   "c": "39,90 Kč",
-   "m": "1 kg",
-   "n": "Jablka Crimson Snow",
-   "do": "2026-12-24"
-  },
-  "vlašské ořechy": {
-   "s": "Billa",
-   "c": "29,90 Kč",
-   "m": "100 g",
-   "n": "Vlašské ořechy Clever",
-   "od": "2026-12-16",
-   "do": "2026-12-24"
+   "s": "Kaufland",
+   "c": "89,90 Kč",
+   "m": "3 kg",
+   "n": "Jablka Golden Delicious K-Jarmark",
+   "do": "2026-12-27"
   },
   "paprika": {
-   "s": "Albert",
-   "c": "79,90 Kč",
-   "m": "1 kg",
-   "n": "Paprika červená",
-   "do": "2026-12-20"
-  },
-  "řecký jogurt 2 %": {
    "s": "Kaufland",
-   "c": "74,90 Kč",
+   "c": "69,90 Kč",
    "m": "1 kg",
-   "n": "Bílý jogurt řecký 0% Milko (s aplikací)",
-   "do": "2026-12-20"
+   "n": "Paprika červená kapie",
+   "do": "2026-12-27"
   },
   "banány": {
-   "s": "Albert",
-   "c": "17,90 Kč",
+   "s": "Kaufland",
+   "c": "19,90 Kč",
    "m": "1 kg",
-   "n": "Banány (s aplikací)",
-   "do": "2026-12-20"
+   "n": "Banány",
+   "do": "2026-12-27"
   },
   "eidam 30 %": {
    "s": "Kaufland",
-   "c": "12,90 Kč",
+   "c": "9,90 Kč",
    "m": "100 g",
-   "n": "Sýr Eidam 30% K-Classic plátky",
-   "do": "2026-12-20"
+   "n": "Sýr Eidam 30% K-Jarmark",
+   "do": "2026-12-27"
+  },
+  "jahody (i mražené)": {
+   "s": "Kaufland",
+   "c": "64,90 Kč",
+   "m": "250 g",
+   "n": "Jahody",
+   "do": "2026-12-27"
+  },
+  "skyr bílý": {
+   "s": "Kaufland",
+   "c": "11,90 Kč",
+   "m": "130 g",
+   "n": "Skyr bílý Bohušovická mlékárna (při koupi 2 ks)",
+   "do": "2026-12-27"
   },
   "okurka salátová": {
    "s": "Kaufland",
-   "c": "21,90 Kč",
+   "c": "24,90 Kč",
    "m": "1 ks",
-   "n": "Okurka salátová hadovka",
-   "do": "2026-12-20"
+   "n": "Okurka salátová hadovka K-Bio",
+   "do": "2026-12-27"
+  },
+  "ředkvičky nebo okurka": {
+   "s": "Kaufland",
+   "c": "24,90 Kč",
+   "m": "1 ks",
+   "n": "Okurka salátová hadovka K-Bio",
+   "do": "2026-12-27"
   },
   "tuňák ve vlastní šťávě": {
-   "s": "Billa",
-   "c": "89,90 Kč",
-   "m": "200 g",
-   "n": "Tuňák filety ve vlastní šťávě Premium Billa",
-   "do": "2026-12-31"
-  },
-  "mrkev": {
-   "s": "Lidl",
-   "c": "14,90 Kč",
-   "m": "1 kg",
-   "n": "Mrkev",
-   "do": "2026-12-24"
-  },
-  "kuřecí prsa": {
-   "s": "Billa",
-   "c": "89,90 Kč",
-   "m": "1 kg",
-   "n": "Kuřecí prsní řízky",
-   "do": "2026-12-24"
-  },
-  "brokolice": {
    "s": "Kaufland",
-   "c": "27,90 Kč",
-   "m": "500 g",
-   "n": "Brokolice",
-   "do": "2026-12-20"
+   "c": "79,90 Kč",
+   "m": "4× 80 g",
+   "n": "Tuňák Sun&Sea (různé druhy)",
+   "do": "2026-12-27"
+  },
+  "rýže basmati": {
+   "s": "Kaufland",
+   "c": "54,90 Kč",
+   "m": "1 kg",
+   "n": "Rýže basmati Menu Gold (s aplikací)",
+   "do": "2026-12-27"
   },
   "olivový olej": {
    "s": "Billa",
    "c": "199,90 Kč",
    "m": "0,75 l",
-   "n": "Olivový olej extra panenský Exclusive Franz Josef Kaiser",
-   "do": "2026-12-24"
-  },
-  "hovězí kližka": {
-   "s": "Billa",
-   "c": "219,90 Kč",
-   "m": "1 kg",
-   "n": "Hovězí kližka",
-   "do": "2026-12-24"
-  },
-  "cibule": {
-   "s": "Billa",
-   "c": "16,90 Kč",
-   "m": "1 kg",
-   "n": "Cibule žlutá Česká Farma",
-   "do": "2026-12-24"
-  },
-  "losos": {
-   "s": "Albert",
-   "c": "26,90 Kč",
-   "m": "100 g",
-   "n": "Losos filet s kůží",
-   "od": "2026-12-16",
-   "do": "2026-12-20"
-  },
-  "brambory": {
-   "s": "Lidl",
-   "c": "49,90 Kč",
-   "m": "5 kg",
-   "n": "Salátové brambory, varný typ A",
-   "do": "2026-12-20"
-  },
-  "ledový salát": {
-   "s": "Albert",
-   "c": "24,90 Kč",
-   "m": "1 ks",
-   "n": "Salát ledový Albert",
-   "do": "2026-12-20"
-  },
-  "krůtí prsa": {
-   "s": "Lidl",
-   "c": "179,90 Kč",
-   "m": "1 kg",
-   "n": "Krůtí prsa",
-   "do": "2026-12-24"
-  },
-  "čočka": {
-   "s": "Kaufland",
-   "c": "24,90 Kč",
-   "m": "500 g",
-   "n": "Čočka Lagris (s aplikací)",
-   "do": "2026-12-20"
-  },
-  "kyselá okurka": {
-   "s": "Lidl",
-   "c": "29,90 Kč",
-   "m": "670 g",
-   "n": "Okurky kořeněné Freshona (s aplikací)",
-   "do": "2026-12-20"
-  },
-  "mražená zeleninová směs": {
-   "s": "Billa",
-   "c": "19,90 Kč",
-   "m": "450 g",
-   "n": "Směs polévková mražená Billa",
-   "do": "2026-12-24"
-  },
-  "vepřová panenka": {
-   "s": "Billa",
-   "c": "129,90 Kč",
-   "m": "1 kg",
-   "n": "Panenka vepřová",
-   "do": "2026-12-24"
-  },
-  "červené fazole (konzerva)": {
-   "s": "Albert",
-   "c": "19,90 Kč",
-   "m": "400 g",
-   "n": "Fazole Giana (vybrané druhy)",
-   "do": "2026-12-20"
-  },
-  "treska filé": {
-   "s": "Billa",
-   "c": "34,90 Kč",
-   "m": "100 g",
-   "n": "Treska tmavá filety",
+   "n": "Olivový olej extra panenský Billa",
    "do": "2026-12-31"
   },
-  "ředkvičky nebo okurka": {
+  "hovězí kližka": {
+   "s": "Kaufland",
+   "c": "259,90 Kč",
+   "m": "1 kg",
+   "n": "Hovězí kližka K-Mistři",
+   "do": "2026-12-27"
+  },
+  "losos": {
+   "s": "Billa",
+   "c": "129,90 Kč",
+   "m": "300 g",
+   "n": "Losos filé mražený Premium Mylord",
+   "do": "2026-12-31"
+  },
+  "brambory": {
+   "s": "Kaufland",
+   "c": "69,90 Kč",
+   "m": "5 kg",
+   "n": "Brambory salátové K-Jarmark, varný typ A",
+   "do": "2026-12-27"
+  },
+  "ledový salát": {
    "s": "Kaufland",
    "c": "21,90 Kč",
    "m": "1 ks",
-   "n": "Okurka salátová hadovka",
-   "do": "2026-12-20"
+   "n": "Salát ledový",
+   "do": "2026-12-27"
   },
-  "vlasové nudle": {
-   "s": "Albert",
-   "c": "34,90 Kč",
-   "m": "330 g",
-   "n": "Polévkové nudle Babiččiny Druid (vybrané druhy)",
-   "do": "2026-12-20"
+  "citron": {
+   "s": "Kaufland",
+   "c": "21,90 Kč",
+   "m": "0,5 kg",
+   "n": "Citrony",
+   "do": "2026-12-27"
   },
-  "celer": {
-   "s": "Lidl",
-   "c": "14,90 Kč",
+  "čočka": {
+   "s": "Kaufland",
+   "c": "44,90 Kč",
    "m": "1 kg",
-   "n": "Celer bulva",
-   "do": "2026-12-24"
+   "n": "Čočka Menu Gold",
+   "do": "2026-12-27"
+  },
+  "vepřová panenka": {
+   "s": "Billa",
+   "c": "219,90 Kč",
+   "m": "1 kg",
+   "n": "Panenka vepřová Billa Premium",
+   "do": "2026-12-31"
+  },
+  "treska filé": {
+   "s": "Albert",
+   "c": "74,90 Kč",
+   "m": "400 g",
+   "n": "Aljašská treska filé mražená Albert",
+   "do": "2027-01-03"
   },
   "avokádo": {
-   "s": "Lidl",
-   "c": "19,90 Kč",
+   "s": "Kaufland",
+   "c": "79,90 Kč",
    "m": "1 ks",
-   "n": "Avokádo Hass",
-   "do": "2026-12-20"
-  },
-  "maliny (i mražené)": {
-   "s": "Lidl",
-   "c": "89,90 Kč",
-   "m": "500 g",
-   "n": "Maliny mražené Freshona",
-   "od": "2026-12-17",
-   "do": "2026-12-20"
+   "n": "Avokádo",
+   "do": "2026-12-27"
   },
   "hummus": {
    "s": "Albert",
@@ -272,54 +185,32 @@
    "do": "2027-01-03"
   },
   "rýže jasmínová": {
-   "s": "Kaufland",
-   "c": "69,90 Kč",
-   "m": "2 kg",
-   "n": "Rýže jasmínová Menu Gold",
-   "od": "2026-12-18",
-   "do": "2026-12-20"
-  },
-  "mražená wok zelenina": {
-   "s": "Kaufland",
-   "c": "22,90 Kč",
-   "m": "350 g",
-   "n": "Zeleninová směs mražená Wok Vinica (s aplikací)",
-   "do": "2026-12-20"
+   "s": "Billa",
+   "c": "59,90 Kč",
+   "m": "1,2 kg",
+   "n": "Rýže jasmínová Lagris",
+   "do": "2026-12-31"
   },
   "kukuřice (konzerva)": {
-   "s": "Lidl",
-   "c": "59,90 Kč",
-   "m": "3× 212 ml",
-   "n": "Kukuřice sterilovaná Gold Bonduelle",
-   "do": "2026-12-20"
+   "s": "Kaufland",
+   "c": "19,90 Kč",
+   "m": "210 g",
+   "n": "Kukuřice Alibona",
+   "do": "2026-12-27"
   },
   "cherry rajčata": {
    "s": "Kaufland",
-   "c": "19,90 Kč",
-   "m": "250 g",
-   "n": "Rajčata cherry Roma",
-   "do": "2026-12-20"
-  },
-  "kuskus": {
-   "s": "Albert",
-   "c": "39,90 Kč",
+   "c": "37,90 Kč",
    "m": "500 g",
-   "n": "Kuskus Bacchini",
-   "do": "2026-12-20"
+   "n": "Rajčata cherry Roma",
+   "do": "2026-12-27"
   },
-  "smetana na vaření 12 %": {
+  "kuřecí stehna bez kůže": {
    "s": "Kaufland",
-   "c": "15,90 Kč",
-   "m": "200 g",
-   "n": "Smetana na vaření Olma 12% (s aplikací)",
-   "do": "2026-12-20"
-  },
-  "pstruh (filé nebo celý)": {
-   "s": "Lidl",
-   "c": "19,90 Kč",
-   "m": "100 g",
-   "n": "Pstruh duhový kuchaný",
-   "do": "2026-12-24"
+   "c": "59,90 Kč",
+   "m": "500 g",
+   "n": "Kuřecí stehenní řízky Rabbit",
+   "do": "2026-12-27"
   }
  }
 }
